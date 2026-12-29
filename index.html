@@ -135,13 +135,17 @@ div.toiDem,svg.toiDem{will-change:transform,opacity}
 #phim button{border:0;border-radius:10px;padding:8px 12px;background:#EBD3AC;color:var(--chu);font:13px var(--phu)}
 
 /* ── Tờ giấy lời chúc: trượt lên từ đáy, máy quay tự lùi để không che phòng ── */
-#thiep{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100vw - 20px),600px);margin-left:calc(min(100vw - 20px,600px)/-2);padding:20px 26px 6px;background:var(--giay);color:var(--giay-chu);border:1.5px solid var(--giay-vien);border-radius:14px;box-shadow:0 -6px 30px rgba(52,25,16,.35);text-align:center;visibility:hidden}
-#thiep::before{content:"";position:absolute;left:50%;top:-11px;width:92px;height:22px;margin-left:-46px;background:rgba(240,190,140,.85);rotate:-2deg;border-radius:2px}
-#loiChuc{padding:0 14px;font:400 clamp(18px,min(5.3vw,2.9vh),25px)/1.45 var(--viet-tay);text-wrap:pretty}
-#loiChuc span{display:inline-block}
-#dongNho{margin-top:6px;font-size:13.5px}
-#xemLai{min-height:44px;padding:0 12px;border:0;background:none;color:var(--giay-phu);font:13px var(--phu);text-decoration:underline;text-decoration-color:#CDA97E;text-underline-offset:4px;cursor:pointer}
-#thuNho{right:4px;top:4px;background:none;color:var(--giay-chu)}
+/* lời chúc: chữ nằm thẳng trong căn phòng, không khung không giấy; phòng chỉ tối dịu lại ngay sau chữ. Chạm xuyên qua được để vẫn chơi với mèo */
+#thiep{position:absolute;left:50%;top:41%;translate:-50% -50%;width:min(calc(100vw - 44px),640px);color:#FFF3DA;text-align:center;visibility:hidden;pointer-events:none;will-change:opacity}
+#thiep button{pointer-events:auto}
+#thiep::before{content:"";will-change:transform;position:absolute;z-index:-1;inset:-42% -38%;background:radial-gradient(closest-side,rgba(40,22,30,.84) 0,rgba(40,22,30,.8) 48%,rgba(40,22,30,.46) 74%,transparent)}
+[data-den=tat] #thiep::before{background:radial-gradient(closest-side,rgba(18,14,50,.86) 0,rgba(18,14,50,.8) 48%,rgba(18,14,50,.44) 74%,transparent)}
+@media (min-aspect-ratio:1/1){#thiep::before{opacity:.86;inset:-55% -42%}}
+#loiChuc{font:400 clamp(25px,min(7.4vw,4.3vh),38px)/1.42 var(--viet-tay);text-wrap:balance;text-shadow:0 0 22px rgba(255,214,140,.5),0 1px 3px rgba(30,14,18,.6)}
+#loiChuc span{display:inline-block;will-change:transform,opacity}        /* mỗi chữ một lớp: hiện dần mà không vẽ lại cả vệt tối */
+#dongNho{margin-top:14px;font-size:15px;color:#F6DDB2}
+#xemLai{min-height:44px;padding:0 12px;border:0;background:none;color:#F0D6AE;font:14px var(--phu);text-decoration:underline;text-decoration-color:#CDA97E;text-underline-offset:4px;cursor:pointer}
+#thuNho{position:static;display:inline-grid;vertical-align:middle;background:none;border:0;box-shadow:none;color:#F0D6AE}
 @media (prefers-reduced-motion:reduce){.nut{transition:none}}
 </style>
 </head>
@@ -383,9 +387,9 @@ div.toiDem,svg.toiDem{will-change:transform,opacity}
 <button id="tatDen" class="nut" type="button" aria-pressed="false" aria-label="Tắt đèn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bat" d="M16 11.500A6.5 6.5 0 1 1 8.5 4 5.2 5.2 0 0 0 16 11.500Z"/><g class="tat"><circle cx="10" cy="10" r="3.3"/><path d="M10 2.500v1.800M10 15.700v1.800M2.5 10h1.800M15.7 10h1.800M4.7 4.700L6 6M14 14l1.3 1.300M4.7 15.300L6 14M14 6l1.3-1.3"/></g></svg></button>
 <button id="moThiep" class="nut" type="button" aria-label="Mở lại lời chúc"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h9l3 3v11H4ZM7 8h6M7 11h6M7 14h3"/></svg></button>
 <article id="thiep" aria-live="polite">
-  <button id="thuNho" class="nut" type="button" aria-label="Thu nhỏ lời chúc"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
   <p id="loiChuc"></p><p id="dongNho"></p>
   <button id="xemLai" type="button">xem lại từ đầu</button>
+  <button id="thuNho" class="nut" type="button" aria-label="Cất lời chúc"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>
 </article>
 </main>
 
@@ -417,10 +421,6 @@ const VW = () => rongMan, VH = () => $("main").clientHeight;
 const apCam = () => { $("#cam").style.transform = `translate(${cam.sx - cam.x*cam.s}px,${cam.sy - cam.y*cam.s}px) scale(${cam.s})`; };
 const camToan = () => ({s:Math.min(VW()/B.W, VH()/B.H), x:B.W/2, y:B.H/2, sx:VW()/2, sy:VH()/2});
 const camCan  = () => ({s:camToan().s * (B === BO_CUC.doc ? 2.15 : 2.3), x:B.tham[0] + (B === BO_CUC.doc ? 22 : 40), y:B.tham[1] - 48*B.meo, sx:VW()/2, sy:VH()*.54});
-function camThiep() {                    // thiệp mở: cả góc phòng dồn lên phần màn hình phía trên thiệp
-  const cao = VH() - $("#thiep").offsetHeight - 22, tren = B.H * .16;
-  return {s:cao / (B.H - tren), x:B.W/2, y:tren, sx:VW()/2, sy:0};
-}
 
 function sapXep() {
   B = VW() >= VH() ? BO_CUC.ngang : BO_CUC.doc;
@@ -989,19 +989,19 @@ $$("#phim button").forEach(b => b.onclick = () => { if (sanSang) { tatGoiY(); CH
 
 /* ══════════════ F. LỜI CHÚC ══════════════ */
 const quayToi = (dich, giay, ease = "sine.inOut") => gsap.to(cam, {...dich, duration:itDong ? .01 : giay, ease, onUpdate:apCam, overwrite:true});
-function moThiep(lanDau) {
-  thiepMo = true; tatGoiY();
-  quayToi(camThiep(), 1.6);
-  gsap.to("#moThiep", {autoAlpha:0, duration:.3});
-  gsap.fromTo("#thiep", {y:$("#thiep").offsetHeight + 40, autoAlpha:1}, {y:0, duration:itDong ? .01 : 1.5, ease:"power2.out"});
-  if (lanDau && !itDong) gsap.timeline({delay:1.1})
-    .fromTo("#loiChuc span", {opacity:0, y:5}, {opacity:1, y:0, duration:.9, ease:"power2.out", stagger:CONFIG.nhipChu})
-    .fromTo("#dongNho, #xemLai", {opacity:0}, {opacity:1, duration:1.2, ease:"sine.inOut"}, ">-.2");
+let tlChu;
+function moThiep(lanDau) {                            // lời chúc hiện từng chữ giữa căn phòng, như ánh đèn viết ra
+  thiepMo = true; tatGoiY(); tlChu?.kill();
+  gsap.to("#moThiep", {autoAlpha:0, duration:.3, overwrite:true});
+  if (itDong) { gsap.set("#thiep, #loiChuc span, #dongNho, #xemLai, #thuNho", {autoAlpha:1, y:0}); return; }
+  tlChu = gsap.timeline().set("#loiChuc span, #dongNho, #xemLai, #thuNho", {opacity:0}).to("#thiep", {autoAlpha:1, duration:1.1, ease:"sine.inOut"})
+    .fromTo("#loiChuc span", {opacity:0, y:12}, {opacity:1, y:0, duration:1, ease:"power2.out", stagger:lanDau ? CONFIG.nhipChu : .04}, .6)
+    .to("#dongNho, #xemLai, #thuNho", {opacity:1, duration:1.1, ease:"sine.inOut"}, ">-.3");
 }
 function dongThiep() {
-  thiepMo = false; quayToi(camToan(), 1.3);
-  gsap.to("#thiep", {y:$("#thiep").offsetHeight + 40, duration:itDong ? .01 : 1, ease:"sine.inOut", onComplete:() => gsap.set("#thiep", {autoAlpha:0})});
-  gsap.to("#moThiep", {autoAlpha:1, duration:.6, delay:.6});
+  thiepMo = false; tlChu?.kill();
+  gsap.to("#thiep", {autoAlpha:0, duration:itDong ? .01 : .8, ease:"sine.inOut", overwrite:true});
+  gsap.to("#moThiep", {autoAlpha:1, duration:.6, delay:.6, overwrite:true});
   if (!daGoiYSau && (denBat || !daBanh)) { daGoiYSau = true; doiGoiY = gsap.ticker.time + 9.5; $("#goiY").textContent = !denBat ? CONFIG.goiYDem : daBanh ? CONFIG.goiYDen : CONFIG.goiYSau; $("#goiY").classList.add("cao"); gsap.timeline({delay:1.4}).to("#goiY", {opacity:1, duration:1.2}).to("#goiY", {opacity:0, duration:1.6}, "+=5"); }
 }
 function tatGoiY() { gsap.to("#goiY", {opacity:0, duration:.6, overwrite:true}); }
@@ -1082,7 +1082,7 @@ function datLai() {
   ["Nham", "Mo", "Vui"].forEach(k => gsap.set(".dau .m" + k, {autoAlpha:+(k === "Mo")}));
   gsap.set("#meo", {x:B.tham[0] - 34*B.meo, y:B.tham[1]}); gsap.set("#banh", {x:B.tham[0] + 62*B.meo, y:B.tham[1] + 3, zIndex:Math.round(B.tham[1] + 3)}); sau();
   gsap.set(".ngap", {scale:0, svgOrigin:"0 22"}); gsap.set("#tay", {x:30}); gsap.set("#zzz .z, .vet, #not text", {opacity:0});
-  gsap.set("#thiep, #moThiep", {autoAlpha:0}); gsap.set("#goiY", {opacity:0});
+  tlChu?.kill(); gsap.set("#thiep, #moThiep", {autoAlpha:0}); gsap.set("#goiY", {opacity:0});
   gsap.set("#loiChuc span, #dongNho, #xemLai", {opacity:1, y:0});
   buoc = taoBuoc(); theo.di = nhanHien = banhHien = daBanh = false; gsap.set("#loiBanh, #tiengMeo", {autoAlpha:0}); theo.v = 0; gsap.set("#loiMeo", {autoAlpha:0}); luotNung = luotSo = 0; vuot = null; buom.bay = false; gsap.set("#meo", {scale:1});
 }
@@ -1153,13 +1153,13 @@ if (window.gsap) {
   // xoay máy: sắp lại phòng; đổi cỡ nhẹ (thanh địa chỉ ẩn hiện): chỉ chỉnh máy quay
   let hen; addEventListener("resize", () => { clearTimeout(hen); hen = setTimeout(() => {
     if ((VW() >= VH() ? BO_CUC.ngang : BO_CUC.doc) !== B) batDau();
-    else if (sanSang) ctx.add(() => quayToi(thiepMo ? camThiep() : camToan(), .5));
+    else if (sanSang) ctx.add(() => quayToi(camToan(), .5));
   }, 180); });
 } else {                                              // không tải được GSAP: vẫn có căn phòng và lời chúc
   document.documentElement.classList.remove("cho");
   $("#banh").style.transform = `translate(${B.banhNha[0]}px,${B.banhNha[1]}px)`;
   $("#thiep").style.visibility = "visible"; $("#thuNho").style.display = $("#xemLai").style.display = "none";
-  Object.assign(cam, camThiep()); apCam();
+  Object.assign(cam, camToan()); apCam();
 }
 
 /* ══════════════ K. ÂM THANH (mặc định TẮT): tiếng mưa nhẹ + hợp âm êm, tạo bằng Web Audio ══════════════ */
