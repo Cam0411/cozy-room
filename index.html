@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cozy room</title>
+<meta name="description" content="Một căn phòng nhỏ đêm mưa, một chú mèo và một lời chúc năm mới.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8F7155">
+<meta property="og:title" content="Cozy room">
+<meta property="og:description" content="Mở ra, ngồi xuống, thở một hơi.">
+<script>
+/* ╔═══════════════════════════════════════════════════════════════╗
+   ║  CONFIG: SỬA TÊN, LỜI CHÚC, MÀU SẮC Ở ĐÂY                      ║
+   ╚═══════════════════════════════════════════════════════════════╝ */
+const CONFIG = {
+  ten:       "Hoan",                          // {ten} trong lời chúc sẽ thay bằng tên này
+  loiChuc:   "Năm mới, mong {ten} luôn có một góc bình yên để nghỉ ngơi sau những ngày mệt mỏi. Chúc năm cuối học y thật suôn sẻ, mọi việc thuận lợi nha 🌿",
+  dongNho:   "Năm mới 2027 vui vẻ",
+  loiMeo:    "sờ thử mèo á 🐾",                                    // bong bóng trên đầu mèo, đợi tới khi được sờ
+  loiBanh:   "chạm banh nè",                                       // dưới trái banh, đợi tới khi được chạm
+  nhac:      true,                                                // true: nhạc bật sẵn, vang lên từ cú chạm đầu tiên
+  ruChoi:    ["chơi với mình đi~", "nhìn mình nè", "vuốt mình đi mà"],   // mèo nũng nịu lúc không ai chạm
+  nhipChu:   0.24,                            // giây giữa hai chữ, lớn hơn = chậm hơn
+  goiYSau:   "cầm banh lên tung thử, hoặc tắt đèn xem sao nhé",   // hiện một lần sau khi thu nhỏ lời chúc
+  goiYDen:   "thử tắt đèn xem sao nhé",                           // bản dùng khi banh đã được chơi rồi
+  goiYDem:   "cầm banh lên tung thử nhé",                          // bản dùng khi đèn đã tắt sẵn
+  choNgu:    10,                              // không ai chạm sau bấy nhiêu giây thì mèo tự làm nũng, vài lượt rồi đi ngủ
+  mau: {
+    tuong:"#EBDABD", "tuong-toi":"#BF9B74",   // tường
+    san:"#C3A07A",   "san-toi":"#A07D5C",     // sàn gỗ
+    go:"#AF8860",    "go-sang":"#CFAC82", "go-dam":"#87674C",   // bàn, kệ, tủ
+    kem:"#FBF2E0",   be:"#EBDBBE",            // chăn, rèm, giấy
+    "cam-dao":"#EDAE8C", "cam-dam":"#CF8866", // banh len, gối
+    mat:"#E9C184",                            // vàng mật ong
+    reu:"#93A172",   "reu-dam":"#6B7A50",     // cây
+    dem:"#272A52",   "dem-duoi":"#5A4A78",    // trời đêm xanh tím
+    "long-sang":"#FFEDC9", long:"#F3CB90", van:"#DFA263", net:"#A06F3F",   // lông mèo
+    den:"#FFE0AC",                            // ánh đèn
+    chu:"#4F3524"                             // chữ
+  }
+};
+for (const [k, v] of Object.entries(CONFIG.mau)) document.documentElement.style.setProperty("--" + k, v);
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F0A880'/%3E%3Cpath d='M5 12q11-7 22 2M4 18q12-8 23 3M9 26q3-12 15-19' fill='none' stroke='%23D27F57' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- font tải sau, không chặn trang; display=swap nên chữ luôn hiện bằng font dự phòng trước -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400&family=Patrick+Hand&display=swap">
+<script>document.documentElement.classList.add("cho")</script>  <!-- chưa dựng xong thì chỉ thấy nền kem, không lộ căn phòng -->
+<style>
+:root{--viet-tay:"Patrick Hand","Segoe Print",cursive;--phu:"Be Vietnam Pro",system-ui,sans-serif;--vh:100vh}
+@supports (height:100dvh){:root{--vh:100dvh}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#8F7155;color:var(--chu);font-family:var(--phu);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+main{position:fixed;inset:0;height:var(--vh);overflow:hidden}
+.an{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ── Máy quay: 1 đơn vị trong phòng = 1px, #cam phóng to/thu nhỏ tất cả ── */
+#cam{position:absolute;left:0;top:0;transform-origin:0 0;touch-action:manipulation}
+.lop{position:absolute;inset:0;will-change:transform}
+.lop>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;will-change:transform}
+/* chỉ vật có data-cham mới nhận chạm, lớp trên không che lớp dưới */
+.lop,.lop>svg{pointer-events:none}
+#truoc>svg{filter:blur(2.4px) brightness(.5) saturate(.85)}
+.lop [data-cham]{cursor:pointer;pointer-events:auto}
+
+/* ── Ánh sáng: chỉ đổi opacity ── */
+.sang{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;translate:-50% -50%;will-change:opacity}
+.sDen{background:radial-gradient(closest-side,rgba(255,240,204,.95),rgba(255,222,156,.6) 18%,rgba(255,204,132,.3) 44%,rgba(255,190,116,.1) 72%,transparent)}
+.sTham{background:radial-gradient(closest-side,rgba(255,238,204,.5),rgba(255,226,180,.24) 55%,transparent)}
+.sDay{background:radial-gradient(closest-side,rgba(255,232,190,.42),rgba(255,222,172,.14) 60%,transparent)}
+.bui{width:5px;height:5px;background:radial-gradient(closest-side,#FFF0C4,rgba(255,225,150,0));opacity:0}
+#denTat{position:absolute;inset:0;pointer-events:none;background:rgba(52,27,24,.5);opacity:0;will-change:opacity}
+#vien{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 68% at 52% 56%,transparent 42%,rgba(92,64,42,.2) 78%,rgba(76,51,34,.44))}
+#hat{position:absolute;inset:0;pointer-events:none;opacity:.13;background-size:180px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .14 0 0 0 0 .08 0 0 0 1.1 -.25'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ── Nhân vật ── (vẽ gấp đôi rồi thu lại để cận cảnh vẫn nét) */
+#kinh{position:absolute;overflow:hidden;pointer-events:none;will-change:transform}
+#kinh .xa{overflow:visible;will-change:transform}
+#kinh svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.mua{position:absolute;left:0;top:0;width:100%;height:200%;will-change:transform}
+.nv{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.nv svg{position:absolute;overflow:visible;transform:scale(calc(var(--co)*var(--xa,1)/2))}
+#meo svg{left:-240px;top:-400px;width:480px;height:440px;transform-origin:240px 400px}
+#banh svg{left:-60px;top:-110px;width:120px;height:120px;transform-origin:60px 110px}
+#banh svg{cursor:grab;touch-action:none}
+#banh.cam svg{cursor:grabbing}
+.cho,.cho body{background:#F9E7C6!important}
+.cho body *{visibility:hidden!important}
+#buom{visibility:hidden}
+#buom svg{left:-40px;top:-40px;width:80px;height:80px;transform-origin:40px 40px;pointer-events:none}
+#meo svg{touch-action:none}
+#phong{position:absolute;left:-900px;top:-900px;width:3000px;height:3000px;z-index:500;visibility:hidden;pointer-events:none;will-change:opacity;background:#F9E7C6}
+#bongBanh{pointer-events:none}
+#loiBanh{position:absolute;left:0;top:18px;visibility:hidden;opacity:0;cursor:pointer}
+#loiBanh span{position:absolute;top:0;left:0;translate:-50% 0;padding:4px 12px 5px;border-radius:16px;background:var(--giay);color:var(--giay-chu);font:17px/1.3 var(--viet-tay);white-space:nowrap;box-shadow:0 3px 10px rgba(50,25,12,.18);transition:background-color 1.4s ease,color 1.4s ease}
+#tiengMeo{position:absolute;left:0;top:0;font:25px var(--viet-tay);color:var(--tieng);text-shadow:0 0 4px var(--vien-tieng),0 0 8px var(--vien-tieng);opacity:0;pointer-events:none;white-space:nowrap}
+#loiMeo{position:absolute;left:0;top:0;visibility:hidden;opacity:0;cursor:pointer}
+#loiMeo span{position:absolute;bottom:0;left:0;translate:-50% 0;padding:5px 14px 6px;border-radius:18px;background:var(--giay);color:var(--giay-chu);font:19px/1.3 var(--viet-tay);white-space:nowrap;box-shadow:0 3px 10px rgba(50,25,12,.22);transition:background-color 1.4s ease,color 1.4s ease}
+#loiMeo::after{content:"";position:absolute;left:-6px;bottom:-5px;width:12px;height:12px;border-radius:0 0 4px 0;rotate:45deg;background:var(--giay);transition:background-color 1.4s ease}
+#soTang{position:absolute;left:0;top:-66px;translate:-50% -50%;font:22px var(--viet-tay);color:var(--tieng);text-shadow:0 0 4px var(--vien-tieng),0 0 8px var(--vien-tieng);opacity:0;pointer-events:none;white-space:nowrap}
+
+/* ── TẮT ĐÈN: giao diện đêm (đổi màu ở đây) ── */
+:root{--tieng:#80522E;--vien-tieng:rgba(255,246,226,.95);--giay:#FCF3DF;--giay-vien:#CDA97E;--giay-chu:var(--chu);--giay-phu:#75502F;--nut-nen:rgba(251,239,216,.88);--nut-chu:var(--chu)}
+:root[data-den=tat]{--tieng:#FFF0CC;--vien-tieng:rgba(40,28,70,.8);--giay:#2E2A56;--giay-vien:#6F68A8;--giay-chu:#FBEFD8;--giay-phu:#D9CFF0;--nut-nen:rgba(52,47,96,.9);--nut-chu:#FBEFD8}
+.toiDem{opacity:0}
+div.toiDem,svg.toiDem{will-change:transform,opacity}
+/* ── ÁNH SÁNG: đèn vàng (ấm) gặp trăng (lạnh) trên tấm thảm, mèo là tâm điểm. Tất cả là lớp ghép, không vẽ lại ── */
+#tamDiem{position:absolute;left:0;top:0;width:2800px;height:2800px;margin:-1400px 0 0 -1400px;pointer-events:none;will-change:transform,opacity}
+#quangMeo{position:absolute;left:0;top:0;border-radius:50%;translate:-50% -58%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,236,188,.62),rgba(255,222,160,.26) 48%,transparent);will-change:transform}
+#luongTrang{will-change:opacity}
+#vienDem{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 70% at 50% 58%,rgba(26,22,66,.1) 30%,rgba(20,16,54,.42) 80%,rgba(12,9,36,.72))}
+.sMay{background:radial-gradient(closest-side,rgba(176,160,255,.55),rgba(150,140,240,.18) 55%,transparent)}
+.sDem{background:radial-gradient(closest-side,rgba(255,214,140,.5),rgba(255,196,120,.16) 58%,transparent)}
+#nhac,#tatDen,#moThiep,#thuNho,#thiep,#goiY,#loiChuc,#xemLai{transition:background-color 1.4s ease,color 1.4s ease,border-color 1.4s ease,scale .5s ease}
+
+/* ── Chữ và nút ── */
+#goiY{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);padding:8px 16px;border-radius:20px;background:var(--nut-nen);color:var(--nut-chu);font-size:13px;line-height:1.45;text-align:center;text-wrap:balance;opacity:0;pointer-events:none}
+#goiY.cao{left:calc(66px + env(safe-area-inset-left));translate:0 0;bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 78px)}
+#truoc>svg{transition:filter 1.7s ease}
+:root[data-den=tat] #truoc>svg{filter:blur(2.4px) brightness(.3) saturate(.75) hue-rotate(-12deg)}
+.nut{position:absolute;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--nut-nen);color:var(--nut-chu);cursor:pointer;transition:scale .5s ease}
+.nut svg{width:20px;height:20px}
+.nut:active{scale:.93}
+@media (hover:hover){.nut:hover{scale:1.08}}
+:focus-visible{outline:2px dashed var(--chu);outline-offset:3px}
+#nhac{right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top))}
+#nhac[aria-pressed=true] .gach{display:none}
+#tatDen{right:calc(64px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top))}
+#tatDen[aria-pressed=true] .bat,#tatDen[aria-pressed=false] .tat{display:none}
+#moThiep{left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));visibility:hidden}
+#phim{position:absolute;left:50%;top:12px;translate:-50% 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(92vw,560px);padding:8px;border-radius:14px;background:rgba(251,239,216,.95)}
+#phim:not(:focus-within){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+#phim button{border:0;border-radius:10px;padding:8px 12px;background:#EBD3AC;color:var(--chu);font:13px var(--phu)}
+
+/* ── Tờ giấy lời chúc: trượt lên từ đáy, máy quay tự lùi để không che phòng ── */
+#thiep{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100vw - 20px),600px);margin-left:calc(min(100vw - 20px,600px)/-2);padding:20px 26px 6px;background:var(--giay);color:var(--giay-chu);border:1.5px solid var(--giay-vien);border-radius:14px;box-shadow:0 -6px 30px rgba(52,25,16,.35);text-align:center;visibility:hidden}
+#thiep::before{content:"";position:absolute;left:50%;top:-11px;width:92px;height:22px;margin-left:-46px;background:rgba(240,190,140,.85);rotate:-2deg;border-radius:2px}
+#loiChuc{padding:0 14px;font:400 clamp(18px,min(5.3vw,2.9vh),25px)/1.45 var(--viet-tay);text-wrap:pretty}
+#loiChuc span{display:inline-block}
+#dongNho{margin-top:6px;font-size:13.5px}
+#xemLai{min-height:44px;padding:0 12px;border:0;background:none;color:var(--giay-phu);font:13px var(--phu);text-decoration:underline;text-decoration-color:#CDA97E;text-underline-offset:4px;cursor:pointer}
+#thuNho{right:4px;top:4px;background:none;color:var(--giay-chu)}
+@media (prefers-reduced-motion:reduce){.nut{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 class="an">Cozy room</h1>
+
+<div id="cam" aria-hidden="true">
+  <!-- ═════════════ LỚP 1: TƯỜNG, CỬA SỔ, KỆ ═════════════
+       Mỗi <g data-vat="..."> vẽ quanh gốc (0,0); vị trí nằm ở bảng BO_CUC trong JS -->
+  <div class="lop" id="nen">
+    <svg>
+      <defs>
+        <linearGradient id="gTuong" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tuong-toi)"/><stop offset=".45" stop-color="#D9BB92"/><stop offset=".72" stop-color="var(--tuong)"/><stop offset="1" stop-color="var(--tuong)"/></linearGradient>
+        <radialGradient id="gTuongSang" cx=".5" cy=".62" r=".5" gradientTransform="translate(.33 0) scale(.34 1)"><stop offset="0" stop-color="#FFF4DD" stop-opacity=".55"/><stop offset="1" stop-color="#FFF4DD" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gKheSan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E3320" stop-opacity=".42"/><stop offset="1" stop-color="#4E3320" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gTran" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#8F7356"/><stop offset="1" stop-color="#C6AB87"/></linearGradient>
+        <linearGradient id="gSan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--san-toi)"/><stop offset=".12" stop-color="var(--san)"/><stop offset="1" stop-color="var(--san-toi)"/></linearGradient>
+        <linearGradient id="gTroi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dem)"/><stop offset="1" stop-color="var(--dem-duoi)"/></linearGradient>
+        <linearGradient id="gGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--go-sang)"/><stop offset="1" stop-color="var(--go)"/></linearGradient>
+        <linearGradient id="gGoToi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--go)"/><stop offset="1" stop-color="var(--go-dam)"/></linearGradient>
+        <linearGradient id="gRem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9B98A"/><stop offset=".5" stop-color="#F3DFBB"/><stop offset="1" stop-color="#DDBF91"/></linearGradient>
+        <linearGradient id="gChau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EBA988"/><stop offset="1" stop-color="#C27C59"/></linearGradient>
+        <linearGradient id="gLa" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--reu-dam)"/><stop offset="1" stop-color="var(--reu)"/></linearGradient>
+        <linearGradient id="gLa2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#586742"/><stop offset="1" stop-color="var(--reu-dam)"/></linearGradient>
+        <radialGradient id="gDem" cx=".35" cy=".2" r=".95"><stop offset="0" stop-color="#C6CDA0"/><stop offset=".6" stop-color="#9BA778"/><stop offset="1" stop-color="#74825A"/></radialGradient>
+        <radialGradient id="gThamBe" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#FBF0DA"/><stop offset="1" stop-color="#E6D1AE"/></radialGradient>
+        <radialGradient id="gBong"><stop offset="0" stop-color="#4A2614" stop-opacity=".5"/><stop offset=".6" stop-color="#4A2614" stop-opacity=".24"/><stop offset="1" stop-color="#4A2614" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gSangNho"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".9"/><stop offset="1" stop-color="#FFD58A" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gThan" cx=".32" cy=".12" r="1"><stop offset="0" stop-color="var(--long-sang)"/><stop offset=".55" stop-color="var(--long)"/><stop offset="1" stop-color="#E5B173"/></radialGradient>
+        <radialGradient id="gDau" cx=".38" cy=".2" r=".9"><stop offset="0" stop-color="#FFF3D8"/><stop offset=".6" stop-color="#F9DAA8"/><stop offset="1" stop-color="#EFC48A"/></radialGradient>
+        <radialGradient id="gBanh" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#FFCDAE"/><stop offset=".6" stop-color="var(--cam-dao)"/><stop offset="1" stop-color="var(--cam-dam)"/></radialGradient>
+        <clipPath id="cKinh"><rect x="-78" y="-214" width="156" height="204" rx="6"/></clipPath>
+      </defs>
+      <g id="tuongSan"></g>
+
+      <g data-vat="cuaSo" data-cham="cuaSo">
+        <path d="M-112-238H104V22H-112Z" fill="#6B4528" opacity=".13"/><path d="M-104-230H98V16H-104Z" fill="#6B4528" opacity=".13"/><rect x="-90" y="-226" width="180" height="226" rx="10" fill="url(#gGo)"/>
+        <g clip-path="url(#cKinh)">
+          <rect x="-78" y="-214" width="156" height="204" fill="url(#gTroi)"/>
+        </g>
+      </g>
+
+      <g data-vat="poster" >
+        <path d="M-36-32H22V46H-36Z" fill="#6B4528" opacity=".13"/><path d="M-32-34H25V42H-32Z" fill="#6B4528" opacity=".15"/>
+        <rect x="-27" y="-37" width="54" height="74" rx="2" fill="#FBEFD8"/><rect x="-22" y="-32" width="44" height="52" fill="#E9A878"/>
+        <circle cx="4" cy="-14" r="11" fill="#FBDD9F"/><path d="M-22 6Q-10-8 2 2T22-4V20H-22Z" fill="#8C6A6B"/><path d="M-22 14Q-6 4 8 12T22 8V20H-22Z" fill="#6E5560"/>
+        <path d="M-14 27H14" stroke="#B98A60" stroke-width="2.5" stroke-linecap="round"/><path d="M-32-40l12 5M32-40l-12 5" stroke="#F6D9A8" stroke-width="6" opacity=".9"/>
+      </g>
+      <g data-vat="anh" id="anh"></g>
+      <g data-vat="note">
+        <g transform="rotate(-5)"><rect x="-32" y="-17" width="27" height="27" fill="#FBDB94"/><path d="M-27-9h16M-27-3h12M-27 3h14" stroke="#A8763F" stroke-width="1.5"/></g>
+        <g transform="rotate(4)"><rect x="0" y="-22" width="27" height="27" fill="#F5C0A0"/><path d="M5-14h16M5-8h10" stroke="#A8633F" stroke-width="1.5"/></g>
+        <g transform="rotate(-2)"><rect x="-10" y="12" width="27" height="24" fill="#D3D8AE"/><path d="M-5 20l4 4 8-7M-5 30h15" fill="none" stroke="#6B7A50" stroke-width="1.6"/></g>
+      </g>
+
+      <!-- kệ sách treo tường -->
+      <g data-vat="ke">
+        <path d="M-68 8v12M68 8v12M-68-72v10M68-72v10" stroke="var(--go-dam)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-78-66H78V-10H-78ZM-78 12H80V38H-74Z" fill="#6B4528" opacity=".1"/><path d="M-74-68H76V-34H-74ZM-74 12H78V27H-72Z" fill="#6B4528" opacity=".15"/>
+        <path d="M-78 8H78L70 19H-70ZM-78-72H78L70-61H-70Z" fill="#6E4A30"/><path d="M-70 19H70M-70-61H70" stroke="#4E3320" stroke-width="1.5" opacity=".5"/>
+        <rect x="-78" y="0" width="156" height="9" rx="3" fill="url(#gGo)"/><rect x="-78" y="-80" width="156" height="9" rx="3" fill="url(#gGo)"/>
+        <g id="sach"></g>
+        <circle cx="42" cy="-103" r="22" fill="var(--go-dam)"/><circle cx="42" cy="-103" r="18" fill="#FDF3DC"/>
+        <path d="M42-117v3M42-92v3M28-103h3M53-103h3" stroke="#A8744A" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+    <!-- mưa trên kính: lớp nhỏ riêng, chỉ trượt nên rất nhẹ -->
+    <div id="kinh">
+      <svg class="xa" id="xaTroi" viewBox="-78 -214 156 204"><g fill="#FFF0C9"><circle cx="-52" cy="-190" r="1.2"/><circle cx="-14" cy="-176" r="1"/><circle cx="34" cy="-196" r="1.3"/><circle cx="60" cy="-168" r="1"/><circle cx="-66" cy="-150" r=".9"/><circle cx="12" cy="-150" r=".8"/></g><g id="trang" class="toiDem"><circle cx="38" cy="-176" r="26" fill="#C9CBFF" opacity=".18"/><circle cx="38" cy="-176" r="14" fill="#FFF4D8"/><circle cx="33" cy="-180" r="3" fill="#EBDDBB"/><circle cx="42" cy="-171" r="2" fill="#EBDDBB"/></g></svg>
+      <svg class="xa" id="xaPho" viewBox="-78 -214 156 204"><path d="M-110 10V-86h18v-16h20v26h14v-44h22v22h12v-38h18v50h16v-26h18v36h12v-20h20V10Z" fill="#4A4474" opacity=".7"/><path d="M-110 10V-62h14v-12h16v-14h20v22h12v-34h22v18h14v-32h18v40h14v-20h20v30h12v-14h28V10Z" fill="#363059"/></svg>
+      <svg class="xa" id="ganPho" viewBox="-78 -214 156 204"><path d="M-110 10V-36h26v-8h26v-14h16v20h22v-26h20v18h22v-14h18v24h20v-10h40V10Z" fill="#211D3F"/><g id="denPho"></g></svg>
+      <div class="mua"></div><div class="mua"></div><svg id="vetMua" viewBox="-78 -214 156 204"></svg></div>
+    <svg class="dong">
+      <g data-vat="cuaSo">
+        <g clip-path="url(#cKinh)"><g id="phaoHoa"></g><path d="M-78-120L-10-214H24L-78-72ZM10-10L78-104V-84L26-10Z" fill="#fff" opacity=".05"/></g>
+        <path d="M-78-214H78L71-207H-71V-17L-78-10Z" fill="#6E4A30" opacity=".55"/><path d="M78-214V-10H-78L-71-17H71V-207Z" fill="#E3BC8C" opacity=".6"/>
+        <path d="M3-207V-14M-71-109H71" stroke="#5E3D28" stroke-width="6" opacity=".4"/><path d="M0-214V-10M-78-112H78" stroke="#C08B5B" stroke-width="6"/>
+        <path d="M-112-238H112" stroke="var(--go-dam)" stroke-width="5" stroke-linecap="round"/><circle cx="-114" cy="-238" r="5" fill="var(--go-dam)"/><circle cx="114" cy="-238" r="5" fill="var(--go-dam)"/>
+        <g class="rem"><path d="M-108-236H-56C-56-160-76-90-72 12Q-90 18-108 12Z" fill="url(#gRem)"/><path d="M-95-232Q-94-100-97 10M-80-232Q-80-110-86 12M-67-232Q-72-120-79 11" fill="none" stroke="#C39E6C" stroke-width="1.8" opacity=".7"/></g>
+        <g class="rem"><path d="M108-236H56C56-160 76-90 72 12Q90 18 108 12Z" fill="url(#gRem)"/><path d="M95-232Q94-100 97 10M80-232Q80-110 86 12M67-232Q72-120 79 11" fill="none" stroke="#C39E6C" stroke-width="1.8" opacity=".7"/></g>
+        <rect x="-104" y="-6" width="208" height="13" rx="5" fill="#E0B07C"/><path d="M-100-4H100" stroke="#F7D9AC" stroke-width="2"/>
+        <g transform="translate(58 -5) scale(.5)" class="cay" data-la="5"></g><g transform="translate(34 -5) scale(.36)" class="cay" data-la="3"></g>
+      </g>
+      <g data-vat="ke"><g transform="translate(-4 -80) scale(.5)" class="cay" data-la="5"></g><path id="kimPhut" d="M42-103V-115" stroke="#5B3B25" stroke-width="2" stroke-linecap="round"/><path d="M42-103l7 4" stroke="#5B3B25" stroke-width="2.6" stroke-linecap="round"/></g>
+      <g data-vat="cayTreo" id="cayTreo"></g>
+    </svg>
+  </div>
+
+  <!-- ═════════════ LỚP 2: BÀN, GHẾ, TỦ, ĐỆM, THẢM, MÈO ═════════════ -->
+  <div class="lop" id="giua">
+    <svg>
+      <rect id="sanCham" data-cham="san" fill="transparent"/>
+      <g data-vat="tham" data-cham="san">
+        <ellipse cx="0" cy="5" rx="104" ry="35" fill="url(#gBong)"/><ellipse rx="100" ry="32" fill="#CF9468"/><ellipse cy="-1" rx="95" ry="29.5" fill="url(#gThamBe)"/>
+        <ellipse cy="-1" rx="80" ry="24" fill="none" stroke="#D9A070" stroke-width="2.5"/><ellipse cy="-1" rx="70" ry="20.5" fill="none" stroke="var(--reu)" stroke-width="3" stroke-dasharray=".1 8" stroke-linecap="round"/><ellipse cy="-1" rx="44" ry="12.5" fill="none" stroke="#E2B07F" stroke-width="2"/>
+      </g>
+
+      <!-- tủ thấp + máy đĩa -->
+      <g data-vat="tu">
+        <path d="M-66-118H40V-20H-66Z" fill="#6B4528" opacity=".09"/><path d="M-61-114H46V-20H-61Z" fill="#6B4528" opacity=".13"/><ellipse cy="0" rx="74" ry="10" fill="url(#gBong)"/>
+        <path d="M-34-8V-3M34-8V-3" stroke="#5E4028" stroke-width="6" stroke-linecap="round"/><path d="M-42-6V2M42-6V2" stroke="var(--go-dam)" stroke-width="7" stroke-linecap="round"/>
+        <rect x="-53" y="-96" width="106" height="92" rx="7" fill="url(#gGoToi)"/><path d="M-55-99L-45-115H45L55-99Z" fill="#E6BF90"/><path d="M-2-101L4-108H54L50-101Z" fill="#6B4528" opacity=".28"/><rect x="-56" y="-101" width="112" height="9" rx="4" fill="#D6A270"/><path d="M-53-92H53V-86H-53Z" fill="#5E4028" opacity=".28"/>
+        <rect x="-46" y="-86" width="44" height="74" rx="4" fill="#B78053"/><rect x="2" y="-86" width="44" height="74" rx="4" fill="#A06D44"/><circle cx="-8" cy="-50" r="2.6" fill="#F3D39E"/><circle cx="8" cy="-50" r="2.6" fill="#F3D39E"/>
+        <g data-cham="radio">
+          <rect x="4" y="-134" width="46" height="33" rx="7" fill="#D98A63"/><rect x="4" y="-134" width="46" height="15" rx="7" fill="#EBA47C"/>
+          <circle cx="17" cy="-116" r="9" fill="#7C4A34"/><circle cx="17" cy="-116" r="5.5" fill="none" stroke="#B97755" stroke-width="1.5"/><circle cx="17" cy="-116" r="2" fill="#E9B08A"/>
+          <rect x="30" y="-125" width="15" height="7" rx="2" fill="#FFE2A2"/><circle cx="33" cy="-110" r="2.6" fill="#FBEFD8"/><circle cx="42" cy="-110" r="2.6" fill="#FBEFD8"/>
+          <path d="M42-134L51-152" stroke="#7C5133" stroke-width="1.8" stroke-linecap="round"/><rect x="0" y="-152" width="54" height="54" fill="transparent"/>
+        </g>
+      </g>
+
+      <!-- bàn học -->
+      <g data-vat="ban">
+        <path d="M-108-172H92V-146H-108Z" fill="#6B4528" opacity=".1"/><path d="M-70-138L-73-22M72-138L75-22" stroke="#6A4A32" stroke-width="7" stroke-linecap="round"/><path d="M-90-140H90V-128H-90Z" fill="#4E3320" opacity=".35"/><path d="M-72-60H74" stroke="#6A4A32" stroke-width="5"/>
+        <ellipse cy="-6" rx="118" ry="14" fill="url(#gBong)"/>
+        <path d="M-88-142L-92 0M88-142L92 0" stroke="var(--go-dam)" stroke-width="9" stroke-linecap="round"/>
+        <rect x="34" y="-142" width="54" height="52" fill="#9A6942"/><rect x="38" y="-137" width="46" height="19" rx="3" fill="#B98053"/><rect x="38" y="-114" width="46" height="19" rx="3" fill="#B98053"/><path d="M56-127h10M56-104h10" stroke="#F0CD98" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M-101-149L-84-168H84L101-149Z" fill="#DDB585"/><path d="M-30-152L-22-160H52L46-152Z" fill="#6B4528" opacity=".25"/><rect x="-102" y="-152" width="204" height="12" rx="5" fill="url(#gGo)"/><path d="M-98-150H98" stroke="#F0C78F" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <!-- laptop + vở -->
+        <path d="M-24-196H36Q39-196 39-193L41-157H-29L-27-193Q-27-196-24-196Z" fill="#6B5566"/><path d="M-22-192H34L36-160H-24Z" fill="#8F7BA0"/><path d="M-22-192H34L34.5-184H-22.500Z" fill="#A894B2"/>
+        <path d="M-14-178h20M-14-172h30M-14-166h24" stroke="#F6E3C0" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M-34-157H46L50-152H-38Z" fill="#D8C2B0"/>
+        <!-- ống bút -->
+        <path d="M81-168l-4-22M85-168l1-26M89-168l5-20" stroke-width="3" stroke-linecap="round" stroke="#E2A24E"/><path d="M85-168l1-26" stroke="#8C9A68" stroke-width="3" stroke-linecap="round"/><path d="M75-174H95L93-152H77Z" fill="#C97B56"/><path d="M75-174H95" stroke="#EBAA86" stroke-width="2"/>
+        <!-- tách trà -->
+        <path d="M66-168q8-1 7 5t-9 5" fill="none" stroke="#FBEFD8" stroke-width="3"/><path d="M50-171H68Q68-153 59-153T50-171Z" fill="#FBEFD8"/><ellipse cx="59" cy="-171" rx="9" ry="2.2" fill="#A8693D"/>
+        <!-- đèn bàn -->
+        <g data-cham="den">
+          <rect x="-104" y="-226" width="62" height="76" fill="transparent"/><ellipse cx="-78" cy="-153" rx="17" ry="4" fill="#7C5133"/><path d="M-78-154L-88-190L-68-214" fill="none" stroke="#8F5E3A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-88" cy="-190" r="3.5" fill="#6B4329"/>
+          <path d="M-80-216Q-66-232-52-216L-43-198H-88Z" fill="#C4633F"/><path d="M-78-214Q-68-225-60-222" stroke="#EE9C74" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-65.5" cy="-198" rx="22" ry="4" fill="#8A4B30"/>
+        </g>
+      </g>
+      <!-- ghế -->
+      <g data-vat="ghe"><ellipse rx="38" ry="6" fill="url(#gBong)"/><path d="M-13-54L-16-9M13-54L16-9" stroke="#6A4A32" stroke-width="5" stroke-linecap="round"/><path d="M-20-54L-27-1M20-54L27-1M-23-26H23" stroke="var(--go-dam)" stroke-width="6" stroke-linecap="round"/><ellipse cy="-55" rx="33" ry="8.5" fill="#A8744A"/><ellipse cy="-61" rx="32" ry="10" fill="#E8A57E"/><ellipse cx="-4" cy="-63.5" rx="22" ry="5" fill="#F6C4A2"/></g>
+
+      <!-- chậu cây lớn -->
+      <g data-vat="cayLon"><ellipse cy="-112" rx="50" ry="62" fill="transparent"/><ellipse rx="38" ry="7" fill="url(#gBong)"/><path d="M-25-44H25L20-4Q19 0 14 0H-14Q-19 0-20-4Z" fill="url(#gChau)"/><rect x="-28" y="-50" width="56" height="12" rx="5" fill="#EFB292"/></g>
+      <g data-vat="cayLon2"><ellipse cy="-112" rx="50" ry="62" fill="transparent"/><ellipse rx="38" ry="7" fill="url(#gBong)"/><path d="M-25-44H25L20-4Q19 0 14 0H-14Q-19 0-20-4Z" fill="#D8C09A"/><rect x="-28" y="-50" width="56" height="12" rx="5" fill="#EBD8B4"/></g>
+
+      <!-- đệm lười + chăn len + gối -->
+      <g data-vat="dem" data-cham="dem">
+        <ellipse cy="-2" rx="86" ry="12" fill="url(#gBong)"/>
+        <g transform="rotate(-10 -44 -70)"><rect x="-72" y="-100" width="52" height="46" rx="14" fill="#8E6A7A"/><path d="M-64-92Q-46-98-28-92" stroke="#BC98A2" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+        <g transform="rotate(9 40 -70)"><rect x="12" y="-98" width="54" height="46" rx="14" fill="#EDBE72"/><path d="M20-76h38M20-68h38" stroke="#FBE2AE" stroke-width="3"/></g>
+        <path d="M-72-16C-82-52-58-66 0-66S82-52 72-16C70 0 40 2 0 2S-70 0-72-16Z" fill="url(#gDem)"/>
+        <path d="M-60-8Q0 6 60-8" fill="none" stroke="#6A7750" stroke-width="2" opacity=".6" stroke-linecap="round"/>
+        <path d="M-54-57Q0-70 58-56C66-44 70-30 66-16Q58-21 50-15T34-13 18-11 2-11Q-4-34-54-57Z" fill="#FBEFD8"/>
+        <g fill="none" stroke="#E3C08D" stroke-linecap="round"><path d="M-24-47Q22-50 64-40" stroke-width="3"/><path d="M-10-36Q26-38 67-30" stroke-width="2"/><path d="M4-11v9M14-11v9M24-12v9M34-13v9M44-14v9M54-16v9M63-17v9" stroke="#FBEFD8" stroke-width="3.5"/></g>
+      </g>
+    </svg>
+
+    <svg class="dong">
+      <g data-vat="cayLon"><g transform="translate(0 -48)" class="cayTo"></g></g><g data-vat="cayLon2"><g transform="translate(0 -48)" class="cayTo"></g></g>
+      <g data-vat="ban">
+        <g id="chupSang"><ellipse cx="-65.5" cy="-198" rx="21" ry="3.6" fill="#FFF2C9"/><path d="M-87-197H-44L-10-153H-104Z" fill="url(#gSangNho)" opacity=".5"/></g>
+        <g id="goChu"><rect x="-19" y="-182" width="50" height="19" fill="#8F7BA0"/><g stroke="#F6E3C0" stroke-width="2" stroke-linecap="round"><path class="gc" d="M-14-178H10"/><path class="gc" d="M-14-172H22"/><path class="gc" d="M-14-166H4"/></g></g>
+        <g id="khoi" fill="none" stroke="#FFF8E8" stroke-width="2.6" stroke-linecap="round"><path d="M57-176C52-184 62-190 57-198S60-210 57-216"/><path d="M62-176C67-184 57-191 62-199S60-208 63-212"/></g>
+      </g>
+      <g data-vat="tu"><circle class="loa" cx="17" cy="-116" r="6" fill="none" stroke="#FFE3B5" stroke-width="1.6" opacity="0"/><g id="not" fill="#FFF0CC" font-size="17" font-family="serif"><text x="22" y="-140">♪</text><text x="30" y="-140">♫</text><text x="26" y="-140">♪</text></g></g>
+    </svg>
+
+    <!-- bóng tối có chủ ý: sáng ở chỗ mèo, chìm dần ra rìa; đi theo mèo với độ trễ êm -->
+    <canvas id="tamDiem" width="280" height="280"></canvas>
+    <div id="quangMeo"></div>
+    <!-- lớp đêm: phủ tím thẫm, chừa ô cửa sổ; trăng rọi xuống sàn, màn hình máy tính hắt sáng -->
+    <!-- mỗi thứ một lớp riêng: dây đèn nhấp nháy sẽ không bắt máy vẽ lại cả màn đêm -->
+    <svg class="dong toiDem" id="toiPhong"><path id="toiHinh" fill="#1D1846" fill-rule="evenodd"/></svg>
+    <!-- trăng xuyên cửa sổ: luồng sáng trong không khí + ô cửa in lên sàn -->
+    <svg class="dong" id="luongTrang"><defs><linearGradient id="gLuong" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#DCD9FF" stop-opacity=".04"/><stop offset=".2" stop-color="#DCD9FF" stop-opacity=".24"/><stop offset=".6" stop-color="#CFC8F2" stop-opacity=".12"/><stop offset="1" stop-color="#CFC8F2" stop-opacity="0"/></linearGradient></defs><g id="luong"></g><g id="oSan"></g></svg>
+    <svg class="dong toiDem" id="nangTrang"><path id="nangHinh" fill="#B9BEFF" d="M-58-22H-4L8 24H-70ZM6-22H60L98 24H20Z"/></svg>
+    <svg class="dong"><g data-vat="dayDen" id="dayDen"></g></svg>
+    <div class="sang sDay" id="sDay"></div>
+    <div class="sang sDem toiDem" id="sDem"></div>
+    <div class="sang sMay toiDem" id="sMay"></div>
+    <div class="sang sTham" id="sTham"></div>
+    <div class="sang sDen" id="sDen"></div>
+    <div id="bui"></div>
+
+    <div class="nv" id="buom" aria-hidden="true"><svg viewBox="-20 -20 40 40"><g id="buomNhun"><g id="canhT"><path d="M0-1C-5-15-18-14-16-4-15 2-6 3 0 1-7 3-12 8-8 12-4 14 0 7 0 2Z" fill="#F0B48C" stroke="#9A6440" stroke-width="1"/><circle cx="-10.5" cy="-6" r="2.2" fill="#FFF3DC"/></g><g id="canhP"><path d="M0-1C5-15 18-14 16-4 15 2 6 3 0 1 7 3 12 8 8 12 4 14 0 7 0 2Z" fill="#F6C9A4" stroke="#9A6440" stroke-width="1"/><circle cx="10.5" cy="-6" r="2.2" fill="#FFF3DC"/></g><path d="M0-6V8M0-6L-3-11M0-6L3-11" fill="none" stroke="#80522E" stroke-width="1.7" stroke-linecap="round"/></g></svg></div>
+    <!-- phông kem của màn mở đầu: che cả phòng, chỉ chừa mèo và banh ở trên -->
+    <div id="phong"></div>
+    <!-- trái banh len, gốc toạ độ ở điểm chạm sàn -->
+    <div class="nv" id="banh"><svg id="bongBanh" viewBox="-30 -55 60 60"><ellipse rx="25" ry="4.5" cy="0" fill="url(#gBong)"/></svg>
+      <div class="nv" id="banhCao"><svg viewBox="-30 -55 60 60" data-cham="banh"><g id="banhNhun"><g transform="translate(0 -25)">
+        <circle r="46" fill="transparent"/><circle r="25" fill="url(#gBanh)"/>
+        <g id="banhXoay" fill="none" stroke="#C06F48" stroke-width="1.7" stroke-linecap="round" opacity=".75"><path d="M-23-8Q0-24 21-12M-25 0Q-2-17 24-5M-24 8Q0-8 25 3M-12 21Q-8-2 10 14M-4 24Q0 6 17 17M-18 16Q-16 2-4 6M-13-21Q2-14 8-23"/></g>
+        <path d="M-18-10Q-13-18-5-20" fill="none" stroke="#FFE6D3" stroke-width="3.5" stroke-linecap="round"/></g></g>
+    </svg><span id="soTang"></span></div><div id="loiBanh" data-cham="banh"><span></span></div></div>
+
+    <!-- MÈO: MỘT thân + MỘT đầu. Đổi tư thế = nắn thân, dời đầu, thò/thu chân (bảng TU_THE trong JS), không thay hình -->
+    <div class="nv" id="meo"><svg viewBox="-120 -200 240 220" data-cham="meo">
+      <ellipse id="bongMeo" rx="78" ry="9" fill="url(#gBong)"/><ellipse cy="-52" rx="96" ry="66" fill="transparent"/>
+      <g id="meoNhun">
+        <g id="meoLat">
+          <g id="duoiSau"><g class="duoi" fill="none" stroke-linecap="round"><path class="dD" stroke="var(--net)" stroke-width="23"/><path class="dD" stroke="#EDBF82" stroke-width="19.5"/><path class="dC" stroke="#FFF6E3" stroke-width="19.5"/></g></g>
+          <g class="chanDi" fill="none" stroke-linecap="round"><g class="cg b"><path d="M-30-34V-9" stroke="var(--net)" stroke-width="19"/><path d="M-30-34V-9" stroke="#DDA96A" stroke-width="15.5"/></g><g class="cg a"><path d="M36-34V-9" stroke="var(--net)" stroke-width="19"/><path d="M36-34V-9" stroke="#DDA96A" stroke-width="15.5"/></g></g>
+          <g id="than">
+            <path id="thanP" fill="url(#gThan)" stroke="var(--net)" stroke-width="1.8"/><ellipse id="bung" fill="#FFF6E3"/>
+            <g fill="none" stroke="var(--van)" stroke-width="6" stroke-linecap="round">
+              <path class="van vNgoi" d="M-50-58q11 2 15 10M-55-41q11 1 16 9"/><path class="van vDi" d="M-34-79q5 9 2 18M-14-81q5 9 3 18M6-81q4 8 3 16"/>
+              <path class="van vNgu" d="M22-107q7 9 4 18M44-101q8 8 6 18M64-90q8 7 7 16"/><path class="van vLung" d="M2-74v10M2-48v10M-52-52q12 0 18 8M56-52q-12 0-18 8M-55-34q12 0 18 8M58-34q-12 0-18 8"/>
+            </g>
+          </g>
+          <g class="chanDi" fill="none" stroke-linecap="round"><g class="cg a"><path d="M-42-34V-9" stroke="var(--net)" stroke-width="20"/><path d="M-42-36V-9" stroke="#F3CB90" stroke-width="16.5"/><path d="M-42-12V-9" stroke="#FFF6E3" stroke-width="16.5"/></g><g class="cg b"><path d="M22-34V-9" stroke="var(--net)" stroke-width="20"/><path d="M22-36V-9" stroke="#F8D8A5" stroke-width="16.5"/><path d="M22-12V-9" stroke="#FFF6E3" stroke-width="16.5"/></g></g>
+          <g id="chanNgoi">
+            <g fill="#FFF6E3" stroke="var(--net)" stroke-width="1.8"><ellipse cx="-26" cy="-6" rx="19" ry="8.5"/><ellipse cx="12" cy="-6" rx="14" ry="8"/></g>
+            <g id="chan" fill="none" stroke-linecap="round"><path d="M38-42L43-12" stroke="var(--net)" stroke-width="22"/><path d="M38-42L43-12" stroke="#F8D8A5" stroke-width="18.5"/><path d="M42-17L43-12" stroke="#FFF6E3" stroke-width="18.5"/><path d="M39.5-7v3.5M46-7.5v3.5" stroke="var(--net)" stroke-width="1.5"/></g>
+          </g>
+          <g id="chanNgua" fill="none" stroke-linecap="round"><g class="cn"><path d="M-14 -66L-22 -96" stroke="var(--net)" stroke-width="20"/><path d="M-14 -66L-22 -96" stroke="#F8D8A5" stroke-width="16.5"/><path d="M-21.0 -92.4L-22 -96" stroke="#FFF6E3" stroke-width="16.5"/></g><g class="cn"><path d="M12 -70L14 -101" stroke="var(--net)" stroke-width="20"/><path d="M12 -70L14 -101" stroke="#F8D8A5" stroke-width="16.5"/><path d="M13.8 -97.3L14 -101" stroke="#FFF6E3" stroke-width="16.5"/></g><g class="cn"><path d="M62 -66L70 -93" stroke="var(--net)" stroke-width="20"/><path d="M62 -66L70 -93" stroke="#F3CB90" stroke-width="16.5"/><path d="M69.0 -89.8L70 -93" stroke="#FFF6E3" stroke-width="16.5"/></g><g class="cn"><path d="M82 -54L99 -78" stroke="var(--net)" stroke-width="20"/><path d="M82 -54L99 -78" stroke="#F3CB90" stroke-width="16.5"/><path d="M97.0 -75.1L99 -78" stroke="#FFF6E3" stroke-width="16.5"/></g></g>
+          <g id="duoiTruoc"><g class="duoiT" fill="none" stroke-linecap="round"><path class="dD" stroke="var(--net)" stroke-width="24"/><path class="dD" stroke="#EDBF82" stroke-width="20.5"/><path class="dC" stroke="#FFF6E3" stroke-width="20.5"/></g></g>
+          <g id="tayVT"><g transform="translate(-12 0)"><g id="tay" stroke="var(--net)" stroke-width="1.8"><g><rect x="-96" y="-22" width="80" height="20" rx="10" fill="#F1C88B"/><path d="M-78-22H-86A10 10 0 0 0-86-2H-78Q-74-12-78-22Z" fill="#FFF6E3"/></g><g><rect x="-84" y="-13" width="80" height="19" rx="9.5" fill="#F8D8A5"/><path d="M-66-13H-74.5A9.5 9.5 0 0 0-74.5 6H-66Q-62-3-66-13Z" fill="#FFF6E3"/><path d="M-79-6.5h5M-79 0h5" stroke-width="1.4" stroke-linecap="round"/></g></g></g></g>
+        </g>
+        <g id="dauVT"><g id="dauNhin"><g id="dauNhun"><g id="dau" class="dau"></g></g></g></g>
+        <g id="zzzVT"><g id="zzz" font-family="Patrick Hand,cursive" fill="var(--tieng)"><text class="z" x="-110" y="-92" font-size="22">z</text><text class="z" x="-110" y="-92" font-size="28">z</text><text class="z" x="-110" y="-92" font-size="35">z</text></g></g>
+      </g>
+      <g id="ruRu" opacity="0"><text x="62" y="-150" font-family="Patrick Hand,cursive" font-size="26" fill="var(--tieng)">rừ rừ…</text></g>
+    </svg><div id="loiMeo" data-cham="meo"><span></span></div><span id="tiengMeo" aria-hidden="true"></span></div>
+  </div>
+
+  <!-- ═════════════ LỚP 3: TIỀN CẢNH hơi mờ ═════════════ -->
+  <div class="lop" id="truoc"><svg>
+    <g data-vat="sachTruoc">
+      <path d="M-62-52Q-66-104-14-104T40-54Q-8-34-62-52Z" fill="#B9634A"/><path d="M-50-84Q-20-98 20-88" fill="none" stroke="#DB8E70" stroke-width="4" stroke-linecap="round"/>
+      <rect x="-70" y="-20" width="128" height="22" rx="5" fill="#6B7A50"/><rect x="-62" y="-40" width="116" height="20" rx="5" fill="#D99A55"/><rect x="-66" y="-58" width="112" height="18" rx="5" fill="#8A5B45"/><path d="M34-13h14M30-32h14M24-51h12" stroke="#F6DDB0" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g data-vat="cayTruoc"><g class="cayTo"></g></g>
+    <g data-vat="laRu"><g transform="rotate(148)"><g class="cayTo"></g></g></g>        <!-- lá rủ sát mắt ở góc trên: khung cho căn phòng lùi sâu vào trong -->
+  </svg></div>
+</div>
+
+<div id="denTat"></div><div id="vienDem" class="toiDem"></div><div id="vien"></div><div id="hat"></div>
+
+<!-- dành cho bàn phím và trình đọc màn hình; hiện ra khi bấm Tab -->
+<nav id="phim" aria-label="Chơi với mèo"><button data-lenh="meo">Chạm vào mèo</button><button data-lenh="banh">Lăn banh len</button><button data-lenh="cuaSo">Ngắm mưa</button><button data-lenh="dem">Lên đệm</button><button data-lenh="den">Bật tắt đèn</button><button data-lenh="radio">Radio</button></nav>
+
+<p id="goiY"></p>
+<button id="nhac" class="nut" type="button" aria-pressed="true" aria-label="Nhạc lofi và tiếng mưa"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 14.500V5l8-1.700v9.5"/><circle cx="5.5" cy="14.5" r="2"/><circle cx="13.5" cy="12.8" r="2"/><path class="gach" d="M2.5 3l15 14"/></svg></button>
+<button id="tatDen" class="nut" type="button" aria-pressed="false" aria-label="Tắt đèn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bat" d="M16 11.500A6.5 6.5 0 1 1 8.5 4 5.2 5.2 0 0 0 16 11.500Z"/><g class="tat"><circle cx="10" cy="10" r="3.3"/><path d="M10 2.500v1.800M10 15.700v1.800M2.5 10h1.800M15.7 10h1.800M4.7 4.700L6 6M14 14l1.3 1.300M4.7 15.300L6 14M14 6l1.3-1.3"/></g></svg></button>
+<button id="moThiep" class="nut" type="button" aria-label="Mở lại lời chúc"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h9l3 3v11H4ZM7 8h6M7 11h6M7 14h3"/></svg></button>
+<article id="thiep" aria-live="polite">
+  <button id="thuNho" class="nut" type="button" aria-label="Thu nhỏ lời chúc"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
+  <p id="loiChuc"></p><p id="dongNho"></p>
+  <button id="xemLai" type="button">xem lại từ đầu</button>
+</article>
+</main>
+
+<script>
+/* ══════════════ A. DỰNG PHÒNG (JS thuần, chạy ngay, không đợi thư viện) ══════════════ */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+const ve = (cha, the, tt = {}) => { const e = document.createElementNS(NS, the); for (const k in tt) e.setAttribute(k, tt[k]); return cha.appendChild(e); };
+
+/* Hai bố cục. Mỗi vật: [x, y, tỉ lệ]. Muốn dời đồ thì sửa số ở đây.
+   san = vùng sàn trống mèo được đi (không có đồ vật nên không bao giờ đi xuyên) */
+const BO_CUC = {
+  doc:   { W:400, H:800, chanTuong:548, tran:40, tu:[205,352], goc:[-3,403], meo:.6, banh:.66,
+    vat:{ cuaSo:[112,338,1], dayDen:[196,70,1.15], ke:[318,318,1], poster:[338,98,1], anh:[64,404,1], note:[378,366,.85], cayTreo:[238,-40,1],
+          tu:[176,566,1], ban:[334,596,1], ghe:[322,634,.95], cayLon:[8,612,1.05], cayLon2:[458,620,1.1], dem:[92,652,1], tham:[208,712,1.72], sachTruoc:[8,832,1], cayTruoc:[418,874,1.12], laRu:[-22,-14,.62] },
+    san:[84,672,330,752], tham:[190,722], banhNha:[290,734], dem:[92,596], demSan:[128,674], tuDinh:[150,465], tuSan:[196,674], beCua:[104,334],
+    sDen:[262,424,440], sTham:[210,690,430], sDay:[170,110,460], trangSan:[196,716,1.25], oTrang:[70,664,118,72,44] },
+  ngang: { W:1200, H:750, chanTuong:512, tran:14, tu:[610,300], goc:[52,1190], meo:.82, banh:.86,
+    vat:{ cuaSo:[560,318,1.2], dayDen:[560,34,1.75], ke:[905,232,1.25], poster:[330,170,1.7], anh:[1130,250,1.35], note:[1002,296,1.05], cayTreo:[205,-20,1.45],
+          tu:[592,545,1.22], ban:[905,570,1.28], ghe:[880,612,1.15], cayLon:[150,600,1.6], cayLon2:[1130,600,1.4], dem:[330,614,1.45], tham:[600,664,2.9], sachTruoc:[80,790,1.7], cayTruoc:[1130,812,1.9], laRu:[-10,-40,1.15] },
+    san:[350,636,860,712], tham:[580,680], banhNha:[735,690], dem:[330,533], demSan:[430,640], tuDinh:[556,422], tuSan:[620,640], beCua:[540,313],
+    sDen:[822,350,700], sTham:[600,640,860], sDay:[560,80,900], trangSan:[600,664,2.1], oTrang:[470,622,250,92,70] }
+};
+let B, cam = {s:1, x:200, y:400, sx:0, sy:0};
+let rongMan = innerWidth; addEventListener("resize", () => rongMan = innerWidth);          // nhớ sẵn: đọc lại mỗi khung hình sẽ làm máy khựng
+const VW = () => rongMan, VH = () => $("main").clientHeight;
+
+// Máy quay: đặt điểm (x,y) của phòng vào điểm (sx,sy) trên màn hình, phóng s lần
+const apCam = () => { $("#cam").style.transform = `translate(${cam.sx - cam.x*cam.s}px,${cam.sy - cam.y*cam.s}px) scale(${cam.s})`; };
+const camToan = () => ({s:Math.min(VW()/B.W, VH()/B.H), x:B.W/2, y:B.H/2, sx:VW()/2, sy:VH()/2});
+const camCan  = () => ({s:camToan().s * (B === BO_CUC.doc ? 2.15 : 2.3), x:B.tham[0] + (B === BO_CUC.doc ? 22 : 40), y:B.tham[1] - 48*B.meo, sx:VW()/2, sy:VH()*.54});
+function camThiep() {                    // thiệp mở: cả góc phòng dồn lên phần màn hình phía trên thiệp
+  const cao = VH() - $("#thiep").offsetHeight - 22, tren = B.H * .16;
+  return {s:cao / (B.H - tren), x:B.W/2, y:tren, sx:VW()/2, sy:0};
+}
+
+function sapXep() {
+  B = VW() >= VH() ? BO_CUC.ngang : BO_CUC.doc;
+  $("#cam").style.width = B.W + "px"; $("#cam").style.height = B.H + "px";
+  $$("[data-vat]").forEach(g => { const [x, y, s] = B.vat[g.dataset.vat]; g.setAttribute("transform", `translate(${x} ${y}) scale(${s})`); });
+  for (const k of ["sDen", "sTham", "sDay"]) { const [x, y, d] = B[k]; $("#" + k).style.cssText = `left:${x}px;top:${y}px;width:${d}px;height:${k === "sDen" ? d : d*.62}px`; }
+  $("#meo").style.setProperty("--co", B.meo); $("#banh").style.setProperty("--co", B.banh); $("#buom").style.setProperty("--co", B.meo*1.9);
+  // PHỐI CẢNH MỘT ĐIỂM TỤ: mọi đường chạy vào trong phòng (ván sàn, xà trần, mép tường bên) đều chụm về B.tu
+  const y0 = B.chanTuong, yt = B.tran, [tx, ty] = B.tu, [gt, gp] = B.goc, g = $("#tuongSan"), far = 1100; g.innerHTML = "";
+  const ra = (x, y, k) => [tx + (x - tx)*k, ty + (y - ty)*k], P = a => a.map(q => q.map(v => v.toFixed(1)).join(" ")).join("L");
+  ve(g, "rect", {x:-900, y:-600, width:3000, height:600 + y0, fill:"url(#gTuong)"}); ve(g, "rect", {x:-900, y:yt, width:3000, height:y0 - yt, fill:"url(#gTuongSang)"});
+  ve(g, "rect", {x:-900, y:y0, width:3000, height:far, fill:"url(#gSan)"});
+  // ván sàn: rộng dần về phía người xem, mối nối so le
+  const buoc = B === BO_CUC.doc ? 27 : 46, het = (y0 + 420 - ty)/(y0 - ty); let d = "", van = "", toi = "", sang = "";
+  for (let i = -Math.ceil(1500/buoc/het); i <= Math.ceil(1500/buoc/het); i++) {
+    const x = tx + i*buoc, k = Math.abs(i*37 % 5); d += "M" + P([[x, y0], ra(x, y0, het)]);
+    const manh = P([[x, y0], [x + buoc, y0], ra(x + buoc, y0, het), ra(x, y0, het)]); if (k === 0) toi += "M" + manh + "Z"; if (k === 3) sang += "M" + manh + "Z";
+    [1.04, 1.3, 1.72].forEach((q, n) => { const z = q + (k*.055 + (i & 1)*.12)*q; if (z < het) d += "M" + P([ra(x, y0, z), ra(x + buoc, y0, z)]); van += "M" + P([ra(x + buoc*.4, y0, z + .03), ra(x + buoc*.46, y0, z + .2 + n*.06)]); });
+  }
+  ve(g, "path", {d:toi, fill:"#7C5133", opacity:.13}); ve(g, "path", {d:sang, fill:"#FFE6BE", opacity:.13});
+  ve(g, "path", {d, stroke:"#7C5133", "stroke-width":1.4, opacity:.42, fill:"none"}); ve(g, "path", {d:van, stroke:"#8A5A38", "stroke-width":1.2, opacity:.3, fill:"none", "stroke-linecap":"round"});
+  ve(g, "rect", {x:-900, y:y0, width:3000, height:B.H*.1, fill:"url(#gKheSan)"});                                                 // khe tối nơi sàn gặp tường
+  ve(g, "rect", {x:-900, y:y0 - 15, width:3000, height:15, fill:"#F1E0C2"}); ve(g, "rect", {x:-900, y:y0 - 15, width:3000, height:3, fill:"#FFF6E4"}); ve(g, "rect", {x:-900, y:y0 - 2, width:3000, height:4, fill:"#6B4630", opacity:.5});
+  // trần và xà gỗ
+  ve(g, "rect", {x:-900, y:-600, width:3000, height:600 + yt, fill:"url(#gTran)"}); const xa = B === BO_CUC.doc ? 100 : 210, kt = (-260 - ty)/(yt - ty);
+  for (let i = -6; i <= 6; i++) { const x = tx + (i + .5)*xa, w = xa*.13; ve(g, "path", {d:"M" + P([[x - w, yt], [x + w, yt], ra(x + w, yt, kt), ra(x - w, yt, kt)]) + "Z", fill:"#8E6D50", opacity:.75}); ve(g, "path", {d:"M" + P([[x - w, yt], ra(x - w, yt, kt)]), stroke:"#D9BC94", "stroke-width":1.5, opacity:.6}); }
+  ve(g, "rect", {x:-900, y:yt - 4, width:3000, height:8, fill:"#EBD9BA"}); ve(g, "rect", {x:-900, y:yt + 4, width:3000, height:10, fill:"#6B4528", opacity:.14});
+  // hai tường bên
+  [[gt, -1], [gp, 1]].forEach(([x, h]) => { const k = 6; ve(g, "path", {d:"M" + P([[x, yt], [x, y0], ra(x, y0, k), ra(x, yt, k)]) + "Z", fill:h < 0 ? "#C9AC86" : "#D2B690"}); ve(g, "path", {d:"M" + P([[x, y0 - 15], [x, y0], ra(x, y0, k), ra(x, y0 - 15, k)]) + "Z", fill:"#DCC7A4"}); ve(g, "path", {d:`M${x} ${yt}V${y0}`, stroke:"#6B4528", "stroke-width":3, opacity:.28}); ve(g, "rect", {x:h < 0 ? x : x - 26, y:yt, width:26, height:y0 - yt, fill:"#6B4528", opacity:.07}); });
+  const [cx, cy, cs] = B.vat.cuaSo;                                        // màn đêm chừa đúng ô cửa sổ
+  // tâm điểm + luồng trăng, tính theo vị trí cửa sổ và tấm thảm của từng bố cục
+  const doc = B === BO_CUC.doc, [e1, e2] = doc ? [270, 330] : [560, 380];
+  // vẽ một lần lên tấm 280px rồi kéo giãn: chỉ là vệt chuyển màu nên không vỡ, mà nhẹ bộ nhớ trên điện thoại
+  const v = $("#tamDiem").getContext("2d"), tam = v.createRadialGradient(0, 0, 0, 0, 0, 2.4); v.setTransform(1, 0, 0, 1, 0, 0); v.clearRect(0, 0, 280, 280);
+  [[0, "88,50,46,0"], [.34, "88,50,46,0"], [.62, "88,50,46,.13"], [1, "66,36,44,.36"], [1.65, "48,26,40,.56"], [2.4, "38,20,36,.66"]].forEach(([q, m]) => tam.addColorStop(q/2.4, `rgba(${m})`));
+  v.setTransform(e1/10, 0, 0, e2/10, 140, 133); v.fillStyle = tam; v.fillRect(-20, -20, 40, 40);
+  $("#quangMeo").style.width = 330*B.meo + "px"; $("#quangMeo").style.height = 250*B.meo + "px";
+  const L = $("#luong"), O = $("#oSan"), [sx, sy, sw, sh, sk] = B.oTrang; L.innerHTML = O.innerHTML = "";          // ô trăng trên sàn: [x, y, rộng, sâu, nghiêng]
+  const gl = $("#gLuong"); [["x1", cx], ["y1", cy - 4*cs], ["x2", sx + sw/2], ["y2", sy + sh]].forEach(([k, v]) => gl.setAttribute(k, v));
+  [[-70, 0], [6, 1]].forEach(([a, c]) => { const w = sw/2, x = sx + c*w; ve(L, "path", {d:`M${cx + a*cs} ${cy + 6*cs}h${64*cs}L${x + w - 5 + sk} ${sy + sh}H${x + sk}Z`, fill:"url(#gLuong)"});
+    [0, 1].forEach(n => { const t0 = n*.53, t1 = t0 + .47, X = t => x + sk*t; ve(O, "path", {d:`M${X(t0) + 3} ${sy + sh*t0}H${X(t0) + w - 5}L${X(t1) + w - 5} ${sy + sh*t1}H${X(t1) + 3}Z`, fill:"#E6E2FF", opacity:.36 - n*.06}); }); });
+  $("#toiHinh").setAttribute("d", `M-900-600H2100V1500H-900ZM${cx-88*cs} ${cy-224*cs}H${cx+88*cs}V${cy-4*cs}H${cx-88*cs}Z`);
+  $("#nangHinh").setAttribute("transform", `translate(${B.trangSan[0]} ${B.trangSan[1]}) scale(${B.trangSan[2]})`);
+  const [bx, by, bs] = B.vat.ban, tron = (id, x, y, d, c = d) => $(id).style.cssText = `left:${x}px;top:${y}px;width:${d}px;height:${c}px;opacity:0`;
+  tron("#sMay", bx + 6*bs, by - 172*bs, 230*bs); tron("#sDem", B.vat.dayDen[0], B.vat.dayDen[1] + 20, B.sDay[2]*1.15, B.sDay[2]*.62);
+  $("#kinh").style.cssText = `left:${cx-78*cs}px;top:${cy-214*cs}px;width:${156*cs}px;height:${204*cs}px`;
+  const f = $("#sanCham"); [["x",-900],["y",y0],["width",3000],["height",900]].forEach(([k, v]) => f.setAttribute(k, v));
+}
+
+/* ── Mặt mèo dùng chung cho mọi tư thế. Ba kiểu mắt: .mNham nhắm, .mMo mở tròn, .mVui cười híp ── */
+$$(".dau").forEach(e => e.innerHTML = `
+  <g stroke="var(--net)" stroke-width="1.8" stroke-linejoin="round">
+    <g class="taiT"><path d="M-54-10C-60-36-58-56-50-59-40-62-22-48-12-38Z" fill="#F9DAA8"/><path class="truocMat" d="M-47-26Q-51-42-47-47-38-46-27-36Z" fill="#F4B795" stroke="none"/></g>
+    <g class="taiP"><path d="M54-10C60-36 58-56 50-59 40-62 22-48 12-38Z" fill="#F0C68C"/><path class="truocMat" d="M47-26Q51-42 47-47 38-46 27-36Z" fill="#EFAD8A" stroke="none"/></g></g>
+  <path d="M-63 10C-66-22-40-45 0-45S66-22 63 10C61 38 32 46 0 46S-61 38-63 10Z" fill="url(#gDau)" stroke="var(--net)" stroke-width="1.8"/>
+  <path d="M0-41v11M-11-40l2 8M11-40l-2 8" stroke="var(--van)" stroke-width="5" stroke-linecap="round"/>
+  <path class="vanSau" opacity="0" d="M0-22v18M-14-26l2 10M14-26l-2 10" stroke="var(--van)" stroke-width="5.5" stroke-linecap="round"/>
+  <g class="truocMat"><ellipse cx="0" cy="24" rx="21" ry="14" fill="#FFF8E8"/><g fill="#F29F7C" opacity=".55"><ellipse cx="-41" cy="22" rx="10.5" ry="6.5"/><ellipse cx="41" cy="22" rx="10.5" ry="6.5"/></g>
+  <path class="mNham" d="M-36 7q9 8.5 18 0M18 7q9 8.5 18 0" fill="none" stroke="#4A3020" stroke-width="2.7" stroke-linecap="round" opacity="0"/>
+  <path class="mVui" d="M-36 11q9-11 18 0M18 11q9-11 18 0" fill="none" stroke="#4A3020" stroke-width="2.9" stroke-linecap="round" opacity="0"/>
+  <g class="mMo"><g fill="#3F281B"><ellipse cx="-27" cy="7" rx="10.5" ry="12"/><ellipse cx="27" cy="7" rx="10.5" ry="12"/></g><g fill="#B57640" opacity=".6"><ellipse cx="-27" cy="13" rx="6.5" ry="4.5"/><ellipse cx="27" cy="13" rx="6.5" ry="4.5"/></g>
+    <g fill="#FFFBF0"><circle cx="-30.5" cy="2.5" r="4"/><circle cx="23.5" cy="2.5" r="4"/><circle cx="-22.5" cy="11.5" r="1.9"/><circle cx="31.5" cy="11.5" r="1.9"/></g></g>
+  <g class="ngap" transform="scale(0)"><ellipse cx="0" cy="30" rx="8.5" ry="9.5" fill="#9C5540"/><ellipse cx="0" cy="35" rx="5.5" ry="4" fill="#EBA287"/></g>
+  <path class="mieng" d="M0 21q-1.5 6.5-7.5 5M0 21q1.5 6.5 7.5 5" fill="none" stroke="#4A3020" stroke-width="1.9" stroke-linecap="round"/>
+  <path d="M-3.8 16.500q3.8-1.8 7.6 0 .4 3.3-3.8 5-4.2-1.7-3.8-5Z" fill="#D4805F"/>
+  <path d="M-56 19l-15-2M-55 26l-14 4M56 19l15-2M55 26l14 4" stroke="var(--net)" stroke-width="1.2" stroke-linecap="round" opacity=".55"/></g>`);
+
+/* ── BỐN TƯ THẾ. Các đường cùng số điểm nên GSAP nắn được từ dáng này sang dáng kia ──
+   than: thân · duoi/chop: đuôi và chóp đuôi · goc: gốc đuôi · dau: [x, y, tỉ lệ] · bung: [cx, cy, rx, ry] */
+const TU_THE = {
+  Ngoi:{than:"M-54 -16 C-66 -62 -36 -100 6 -98 C44 -96 60 -54 56 -16 C54 0 38 0 2 0 C-38 0 -52 0 -54 -16", duoi:"M-42 -16 C-84 -10 -100 -36 -86 -62", chop:"M-89.5 -52 Q-89 -58 -86 -62", sau:1, dau:[12,-116,1], bung:[14,-32,28,28]},
+  Di:  {than:"M-60 -44 C-62 -74 -34 -84 -4 -82 C32 -84 54 -74 54 -46 C54 -22 32 -17 -4 -17 C-38 -17 -58 -20 -60 -44", duoi:"M-52 -52 C-84 -54 -96 -78 -84 -106", chop:"M-88.5 -94 Q-87 -100 -84 -106", sau:1, dau:[43,-91,.86], bung:[0,-22,34,5]},
+  Lung:{than:"M-56 -16 C-68 -66 -36 -104 2 -104 C40 -104 70 -66 58 -16 C56 0 38 0 2 0 C-38 0 -54 0 -56 -16", duoi:"M36 -8 C72 -4 88 18 66 36", chop:"M74 29 Q71 33 66 36", sau:0, goc:"36 -8", dau:[2,-120,1], bung:[2,-32,1,1]},
+  Ngua:{than:"M-76 -12 C-98 -48 -58 -80 8 -82 C70 -82 104 -54 100 -26 C96 -2 66 0 8 0 C-38 0 -68 0 -76 -12", duoi:"M92 -20 C122 -14 138 -34 126 -58", chop:"M129.5 -46 Q129 -52 126 -58", sau:0, goc:"92 -20", dau:[-64,-44,1], bung:[22,-43,54,29], lat:1, hoBung:1},
+  Ngu: {lat:1, than:"M-78 -8 C-104 -52 -66 -114 10 -116 C76 -118 108 -72 102 -34 C98 -4 68 0 10 0 C-38 0 -70 2 -78 -8", duoi:"M88 -24 C86 2 42 4 2 -3", chop:"M22 -0.2 Q12 -1 2 -3", sau:0, goc:"88 -24", dau:[-60,-45,1], bung:[-10,-12,30,8]}
+};
+{ // dáng ngồi vẽ sẵn, không đợi thư viện
+  const T = TU_THE.Ngoi, dat = (q, d) => $$(q).forEach(e => e.setAttribute("d", d));
+  dat("#thanP", T.than); dat("#duoiSau .dD", T.duoi); dat("#duoiSau .dC", T.chop);
+  ["cx","cy","rx","ry"].forEach((k, i) => $("#bung").setAttribute(k, T.bung[i]));
+  $("#dauVT").setAttribute("transform", "translate(12 -116)");
+  $$(".chanDi, #tayVT, #chanNgua, #duoiTruoc, #zzzVT, .vDi, .vLung, .vNgu").forEach(e => e.style.opacity = 0);
+}
+
+/* ── Đồ vật lặp lại ── */
+const la = (cha, goc, dai, rong, mau) => { const g = ve(ve(cha, "g", {transform:`rotate(${goc})`}), "g", {class:"la"}); ve(g, "path", {d:`M0 4C-${rong}-${dai*.3} -${rong*.75}-${dai*.8} 0-${dai} ${rong*.75}-${dai*.8} ${rong}-${dai*.3} 0 4Z`, fill:`url(#${mau})`}); ve(g, "path", {d:`M0 0V-${dai*.8}`, stroke:"#D8DDB2", "stroke-width":1.2, opacity:.45}); };
+$$(".cay").forEach(g => { const n = +g.dataset.la, p = ve(g, "g", {transform:"translate(0 -30)"}); for (let i = 0; i < n; i++) la(p, (i % 2 ? 1 : -1) * (48 - i*48/(n - 1)), 46 + i*5, 14, i % 2 ? "gLa2" : "gLa"); ve(g, "path", {d:"M-19-34H19L15-4Q14 0 10 0H-10Q-14 0-15-4Z", fill:"url(#gChau)"}); });
+$$(".cayTo").forEach(g => [[-66,74],[64,78],[-44,104],[42,100],[-20,126],[20,122],[0,138]].forEach(([a, d], i) => la(g, a, d, 19, i % 2 ? "gLa2" : "gLa")));
+{ // cây treo rủ lá
+  const g = $("#cayTreo"); ve(g, "path", {d:"M0-300V60M0 60L-20 96M0 60L20 96", stroke:"#C9A878", "stroke-width":2, fill:"none"});
+  [[-14,84],[2,112],[15,70],[-24,48],[25,46]].forEach(([x, dai], i) => { const d = ve(ve(g, "g", {transform:`translate(${x} 100)`}), "g", {class:"la"}); ve(d, "path", {d:`M0 0Q${x*.5} ${dai*.4} ${x*.3} ${dai}`, stroke:"var(--reu-dam)", "stroke-width":2, fill:"none"}); for (let k = 1; k <= dai/12; k++) ve(d, "ellipse", {cx:x*.38*Math.min(1, k*12/dai*1.5) + (k % 2 ? 6 : -6), cy:k*12, rx:7, ry:4.6, fill:k % 2 ? "var(--reu)" : "var(--reu-dam)", transform:`rotate(${k % 2 ? 28 : -28} ${x*.3} ${k*12})`}); });
+  ve(g, "path", {d:"M-24 92H24Q22 122 0 122T-24 92Z", fill:"url(#gChau)"}); ve(g, "rect", {x:-26, y:88, width:52, height:8, rx:4, fill:"#EFB292"});
+}
+{ // sách trên hai tầng kệ: [rộng, cao, màu, nghiêng]
+  const M = ["#C4633F","#EDBE72","#93A172","#A8744A","#F0A880","#FBEFD8","#7F5A68","#D99A55","#6B7A50"], g = $("#sach");
+  const xep = (x, y, ds) => ds.forEach(([w, h, m, r]) => { const b = ve(g, "g", r ? {transform:`translate(${h*.2} 0) rotate(${r} ${x+w} ${y})`} : {}); ve(b, "rect", {x, y:y-h, width:w, height:h, rx:2.5, fill:M[m]}); ve(b, "rect", {x, y:y-h, width:2.5, height:h, rx:1, fill:"#fff", opacity:.22}); ve(b, "path", {d:`M${x+3} ${y-h+9}h${w-6}M${x+3} ${y-10}h${w-6}`, stroke:"#5B3B25", "stroke-width":1.4, opacity:.4}); x += w + (r ? h*.2 + 2 : 1); });
+  xep(-72, 0, [[13,52,0],[11,46,5],[15,58,2],[10,50,1],[13,55,6],[12,44,4,12],[14,56,3],[11,49,7],[15,53,8],[10,45,5]]);
+  xep(-72, -80, [[13,50,8],[11,44,1],[14,54,4],[12,47,6,-0]]);
+}
+[[-26,-6,-8,"#8FA0A8"],[8,2,5,"#E2A66E"],[-6,38,-3,"#9BA778"]].forEach(([x, y, r, m], i) => { // ảnh polaroid dán băng keo
+  const g = ve($("#anh"), "g", {transform:`translate(${x} ${y}) rotate(${r})`});
+  ve(g, "rect", {x:-17, y:-20, width:34, height:40, rx:1.5, fill:"#FFF8E8"}); ve(g, "rect", {x:-13, y:-16, width:26, height:25, fill:m});
+  ve(g, "path", {d:["M-13 9L-3-6 5 4 9-1 13 5V9Z","M-13 9V3Q0-5 13 3V9Z","M-4 9Q-10-4 0-8 10-4 4 9Z"][i], fill:["#5F7079","#B86F47","#F3CB90"][i]}); ve(g, "rect", {x:-9, y:-25, width:18, height:8, fill:"#F6D9A8", opacity:.85, transform:"rotate(-6)"});
+});
+for (let i = 0; i < 26; i++) // đèn thành phố nhoè xa
+  ve($("#denPho"), "circle", {cx:-74 + i*37 % 150, cy:-18 - i*23 % 70, r:[1.4,2.2,3.4][i % 3], fill:["#FFD58A","#F6A877","#FFEBC0"][i % 3], opacity:[.85,.55,.3][i % 3]});
+$$(".mua").forEach((m, k) => { const v = ve(m, "svg", {viewBox:"0 0 156 408", preserveAspectRatio:"none"}); let d = "";
+  for (let i = 0; i < 7; i++) { const x = 8 + (i*47 + k*23) % 142, y = (i*61 + k*37) % 188; d += `M${x} ${y}l-2 ${14 + k*5}M${x} ${y+204}l-2 ${14 + k*5}`; }
+  ve(v, "path", {d, stroke:"#C9CBEA", "stroke-width":k ? 1.3 : 1, opacity:k ? .5 : .32, "stroke-linecap":"round", fill:"none"}); });
+for (let i = 0; i < 5; i++) { const g = ve($("#vetMua"), "g", {class:"vet", opacity:0}), x = [-58,-31,18,47,66][i]; ve(g, "path", {d:`M${x}-34V-3`, stroke:"#DDE0F6", "stroke-width":1.8, opacity:.35, "stroke-linecap":"round"}); ve(g, "ellipse", {cx:x, cy:0, rx:2, ry:3, fill:"#E8EAFA", opacity:.75}); }
+{ const g = ve($("#phaoHoa"), "g", {id:"phao", opacity:0}); for (let i = 0; i < 12; i++) ve(g, "path", {d:"M0-6V-15M0-19v.1", stroke:i % 2 ? "#FFC98F" : "#FFE2A6", "stroke-width":1.8, "stroke-linecap":"round", transform:`rotate(${i*30})`}); }
+{ // dây đèn đom đóm: ba nhịp võng
+  const g = $("#dayDen"); let d = "M-216 0"; for (let i = 0; i < 4; i++) d += `q54 34 108 0`; ve(g, "path", {d, fill:"none", stroke:"#7C5133", "stroke-width":1.6});
+  for (let i = 0; i < 20; i++) { const x = -205 + i*21.6, t = ((x + 216) % 108) / 108, y = 68*t*(1 - t) + 5, b = ve(g, "g", {class:"bong", transform:`translate(${x} ${y})`}); ve(b, "circle", {r:17, fill:"url(#gSangNho)"}); ve(b, "ellipse", {rx:3.6, ry:5, fill:"#FFF6D6", stroke:"#F0B355", "stroke-width":1}); }
+}
+for (let i = 0; i < 10; i++) { const d = document.createElement("div"); d.className = "sang bui"; $("#bui").append(d); }
+
+/* ── Chữ ── */
+$("#loiMeo span").textContent = CONFIG.loiMeo; $("#loiBanh span").textContent = CONFIG.loiBanh; $("#dongNho").textContent = CONFIG.dongNho;
+CONFIG.loiChuc.replaceAll("{ten}", CONFIG.ten).split(" ").forEach(t => { const s = document.createElement("span"); s.textContent = t; $("#loiChuc").append(s, " "); });
+
+sapXep(); Object.assign(cam, camCan()); apCam();
+$("#meo").style.transform = `translate(${B.tham[0] - 34*B.meo}px,${B.tham[1]}px)`;
+$("#banh").style.transform = `translate(${B.tham[0] + 62*B.meo}px,${B.tham[1] + 3}px)`;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+/* ══════════════ B. TRẠNG THÁI ══════════════ */
+let itDong = false, sanSang = false, denBat = true, daChuc = false, thiepMo = false;
+let daGoiYSau = false, ctx = null;                                     // mọi chuyển động của một lượt xem, để dọn sạch khi xem lại
+const meo = {tuThe:"Ngoi", noi:"san", huong:1};     // noi: "san" | "dem" | "cua"
+let tlPhao = null, tlMeo = null, khoa = false, lenhCho = null, henNgu = null, buoc = null;
+const G = (el, k) => gsap.getProperty(el, k);
+const kep = (v, a, b) => Math.max(a, Math.min(b, v));
+const xaGan = {};
+function coXa(id, y) {                                // đứng sát tường nhỏ hơn, ra gần người xem to hơn
+  const v = Math.round((.86 + .24*kep((y - B.san[1])/(B.san[3] - B.san[1]), 0, 1))*250)/250; if (xaGan[id] !== v) $(id).style.setProperty("--xa", xaGan[id] = v);
+}
+const sau = () => { const y = G("#meo", "y"); gsap.set("#meo", {zIndex:Math.round(y)}); coXa("#meo", y); };     // ai đứng thấp hơn thì ở trước
+
+/* ══════════════ C. MÈO: các động tác cơ bản ══════════════
+   Mỗi hàm nối thêm vào timeline tl. p = vị trí dự kiến của mèo ở cuối tl */
+function doiTuThe(ten, giay = .42) {
+  if (meo.tuThe === ten) return;
+  const T = TU_THE[ten], truoc = TU_THE[meo.tuThe], o = {duration:giay, ease:"sine.inOut", overwrite:"auto"}; meo.tuThe = ten;
+  gsap.to("#thanP", {attr:{d:T.than}, ...o});
+  gsap.to("#bung", {attr:{cx:T.bung[0], cy:T.bung[1], rx:T.bung[2], ry:T.bung[3]}, autoAlpha:+!!(T.sau || T.hoBung), ...o});
+  // đuôi: hai dáng cùng phía thì uốn sang nhau, khác phía thì thu vào thân rồi mọc ra
+  const vao = T.sau ? "#duoiSau" : "#duoiTruoc", ra = T.sau ? "#duoiTruoc" : "#duoiSau";
+  if (truoc && truoc.sau === T.sau) { gsap.to(vao + " .dD", {attr:{d:T.duoi}, ...o}); gsap.to(vao + " .dC", {attr:{d:T.chop}, ...o}); }
+  else { gsap.killTweensOf(vao + " path"); $$(vao + " .dD").forEach(e => e.setAttribute("d", T.duoi)); $(vao + " .dC").setAttribute("d", T.chop); 
+    // đặt tâm lúc đuôi đang ở cỡ thật: đặt khi nó thu còn 5% thì tâm bị tính sai gấp 20 lần, đuôi văng ra xa
+    const co = G(vao, "scaleX"); gsap.set(vao, {scale:1}); gsap.set(vao, {svgOrigin:T.goc || "-46 -30", smoothOrigin:false}); gsap.set(vao, {scale:co}); }
+  gsap.to(ra, {scale:.05, autoAlpha:0, ...o, duration:giay*.7}); gsap.to(vao, {scale:1, autoAlpha:1, ...o});
+  // chân: nhóm nào không dùng thì co lên vào trong thân
+  [[".chanDi", "Di", "0 -40"], ["#chanNgoi", "Ngoi", "10 -30"], ["#tayVT", "Ngu", "-40 -12"], ["#chanNgua", "Ngua", "20 -66"]].forEach(([e, t, g]) => gsap.to(e, {scaleY:t === ten ? 1 : .15, autoAlpha:+(t === ten), svgOrigin:g, ...o, duration:t === ten ? giay : giay*.55}));
+  gsap.to(".van", {autoAlpha:i => +(["Ngoi", "Di", "Ngu", "Lung"][i] === ten), ...o});
+  gsap.to("#dauVT", {x:T.dau[0]*(T.lat ? 1 : meo.huong), y:T.dau[1], scale:T.dau[2], ...o});
+  gsap.to(".truocMat", {autoAlpha:+(ten !== "Lung"), ...o}); gsap.to(".vanSau", {autoAlpha:+(ten === "Lung"), ...o}); gsap.to("#zzzVT", {autoAlpha:+(ten === "Ngu"), ...o});
+  if (T.lat) quay(1);
+}
+const latMeo = {k:1};
+function quay(h) {                                    // thân lật, đầu chỉ trượt sang bên kia nên không bị dẹt như tờ giấy
+  if (h === meo.huong) return; meo.huong = h;
+  // thân chỉ thu còn 62% rồi đổi bên, không bao giờ mỏng dẹt như tờ giấy
+  gsap.to(latMeo, {k:h, duration:.3, ease:"sine.inOut", overwrite:true, onUpdate:() => gsap.set("#meoLat", {scaleX:(latMeo.k < 0 ? -1 : 1)*(.62 + .38*Math.abs(latMeo.k))})});
+  gsap.to("#dauVT", {x:TU_THE[meo.tuThe].dau[0]*h, duration:.42, ease:"sine.inOut", overwrite:"auto"});
+}
+const matMeo = kieu => ["Nham", "Mo", "Vui"].forEach(k => gsap.to(".dau .m" + k, {autoAlpha:k === kieu ? 1 : 0, duration:.22, overwrite:"auto"}));
+
+function di(tl, p, x, y, nhanh = 1) {                // đi bộ, tốc độ đều theo khoảng cách
+  const xa = Math.hypot(x - p.x, y - p.y); if (xa < 6) return;
+  const h = x >= p.x ? 1 : -1;
+  tl.add(() => { doiTuThe("Di"); matMeo("Mo"); quay(h); buoc.timeScale(nhanh).play(); })
+    .to("#meo", {x, y, duration:xa / (150 * B.meo * nhanh), ease:"none", onUpdate:sau}, "+=.12")
+    .add(() => buoc.pause());
+  p.x = x; p.y = y;
+}
+function nhay(tl, p, x, y, noi) {                    // nhún, bay theo vòng cung, đáp mềm
+  const h = x >= p.x ? 1 : -1, dinh = Math.min(p.y, y) - 34 * B.meo, len = .22 + Math.abs(p.y - dinh) / 620, xuong = .16 + Math.abs(y - dinh) / 620;
+  tl.add(() => { khoa = true; doiTuThe("Di"); quay(h); })
+    .to("#meoNhun", {scaleY:.82, scaleX:1.1, duration:.24, ease:"sine.inOut"}, "+=.22")
+    .addLabel("bay" + x)
+    .to("#bongMeo", {opacity:0, duration:.12}, "<.2")
+    .to("#meoNhun", {scaleY:1.08, scaleX:.95, rotation:y < p.y ? -13 : 9, duration:len, ease:"power2.out"}, "<")
+    .to("#meo", {x, duration:len + xuong, ease:"none"}, "<").to("#meo", {y:dinh, duration:len, ease:"sine.out"}, "<")
+    .to("#meo", {y, duration:xuong, ease:"sine.in"}, "<" + len)
+    .to("#meoNhun", {rotation:0, scaleY:.86, scaleX:1.08, duration:.14, ease:"power2.out"}, ">-.04")
+    .to("#bongMeo", {opacity:1, duration:.2}, "<")
+    .to("#meoNhun", {scaleY:1, scaleX:1, duration:.42, ease:"back.out(1.4)"})
+    .add(() => { meo.noi = noi; khoa = false; sau(); if (lenhCho) { const f = lenhCho; lenhCho = null; lam(f); } });
+  p.x = x; p.y = y;
+}
+function xuongSan(tl, p) {
+  if (meo.noi === "cua") nhay(tl, p, ...B.tuDinh, "cua2");
+  if (meo.noi === "cua" || meo.noi === "cua2") nhay(tl, p, ...B.tuSan, "san");
+  if (meo.noi === "dem") nhay(tl, p, ...B.demSan, "san");
+}
+function ngu(tl) { tl.add(() => { doiTuThe("Ngu"); matMeo("Nham"); }, "+=.15"); }
+function ngoi(tl) { tl.add(() => { doiTuThe("Ngoi"); matMeo("Mo"); }).to("#dau .mMo", {scaleY:.12, svgOrigin:"0 8", duration:.13, repeat:1, yoyo:true}, "+=.9"); }
+function thucDay(tl) {                               // mở mắt, vươn vai, ngáp
+  if (meo.tuThe !== "Ngu") return;
+  tl.to("#dau .taiP", {rotation:11, svgOrigin:"33 -24", duration:.15, repeat:3, yoyo:true}).add(() => matMeo("Mo"), .4)
+    .to("#dau", {rotation:-3, y:-10, duration:.6}, .4).add(() => matMeo("Nham"), 1.2)
+    .to("#tay", {x:-26, duration:.8}, 1.2).to("#dau", {rotation:-8, y:-20, duration:.8}, 1.2).to("#meoNhun", {scaleX:1.05, scaleY:.96, duration:.8}, 1.2)
+    .to("#dau .mieng", {opacity:0, duration:.2}, 1.4).to("#dau .ngap", {scale:1, svgOrigin:"0 22", duration:.5}, 1.4)
+    .to("#dau .ngap", {scale:0, duration:.4}, 2.3).to("#dau .mieng", {opacity:1, duration:.2}, 2.6)
+    .to("#tay", {x:30, duration:.7}, 2.5).to("#dau", {rotation:0, y:0, duration:.7}, 2.5).to("#meoNhun", {scaleX:1, scaleY:1, duration:.6}, 2.5);
+}
+
+/* Nhận một lệnh mới: huỷ việc đang làm, làm việc mới. Đang giữa cú nhảy thì đợi đáp đất rồi mới nghe */
+function lam(viec) {
+  if (!sanSang) return;
+  henNgu?.kill();
+  if (khoa) { lenhCho = viec; return; }
+  ctx.add(() => {
+    tlMeo?.kill(); buoc.pause(); theo.di = false; theo.v = 0;
+    // không bật về tư thế gốc đột ngột: mọi khớp êm ái trở về trong 0,18 giây
+    const ve0 = {duration:.18, ease:"sine.out", overwrite:true};
+    gsap.to("#chan", {rotation:0, ...ve0}); gsap.to("#tay", {x:30, ...ve0}); gsap.to("#dau", {rotation:0, x:0, y:0, ...ve0}); gsap.to(".ngap", {scale:0, ...ve0}); gsap.to(".mieng", {opacity:1, ...ve0}); gsap.to("#ruRu", {opacity:0, ...ve0});
+    gsap.to("#meoNhun", {rotation:0, scaleX:1, scaleY:1, ...ve0}); gsap.to("#bongMeo", {opacity:1, ...ve0}); gsap.to("#tay > g", {x:0, ...ve0}); gsap.to("#meo", {scale:1, duration:.3, overwrite:"auto"}); gsap.killTweensOf(".mMo", "scaleY"); gsap.to(".mMo", {scaleY:1, duration:.18});
+    tlMeo = gsap.timeline({defaults:{ease:"sine.inOut"}, onComplete:() => { henNgu = gsap.delayedCall(meo.tuThe === "Ngu" ? 24 : CONFIG.choNgu, ranhRoi); }});
+    viec(tlMeo, {x:G("#meo", "x"), y:G("#meo", "y")});
+    if (itDong) tlMeo.progress(1);                   // giảm chuyển động: mèo có mặt ngay ở chỗ mới
+  });
+}
+
+/* ══════════════ D. CÁC VIỆC MÈO BIẾT LÀM ══════════════ */
+const viecDi = (x, y) => (tl, p) => { xuongSan(tl, p); di(tl, p, kep(x, B.san[0], B.san[2]), kep(y, B.san[1], B.san[3])); ngoi(tl); };
+const viecNguTham = (tl, p) => { xuongSan(tl, p); di(tl, p, ...B.tham); ngu(tl); };
+const viecDem = (tl, p) => { if (meo.noi !== "dem") { xuongSan(tl, p); di(tl, p, ...B.demSan); nhay(tl, p, ...B.dem, "dem"); } ngu(tl); };
+const viecCua = (tl, p) => {
+  if (meo.noi !== "cua") { if (meo.noi !== "cua2") { xuongSan(tl, p); di(tl, p, ...B.tuSan); nhay(tl, p, ...B.tuDinh, "cua2"); } nhay(tl, p, ...B.beCua, "cua"); }
+  tl.add(() => { quay(1); doiTuThe("Lung"); }).to("#dau", {rotation:7, duration:1.4, repeat:3, yoyo:true}, "+=.6");
+};
+const viecVui = tl => {                               // được vuốt ve lúc đang thức
+  tl.add(() => { doiTuThe("Ngoi"); matMeo("Vui"); }).fromTo("#ruRu", {opacity:0, y:6}, {opacity:1, y:-6, duration:.7, repeat:1, yoyo:true, repeatDelay:.8}, .2)
+    .to("#dau", {rotation:6, duration:.6}, .2).to("#dau", {rotation:-5, duration:.7, repeat:2, yoyo:true}).to("#dau", {rotation:0, duration:.5}).add(() => matMeo("Mo"));
+};
+function lanBanh(x, giay, ease = "power2.out") {
+  const xa = x - G("#banh", "x"), tl = gsap.timeline();
+  return tl.to("#banh", {x, duration:giay, ease}, 0).to("#banhXoay", {rotation:"+=" + xa / (25*B.banh) * 57.3, duration:giay, ease}, 0)
+           .fromTo("#banhNhun", {scaleY:.88, scaleX:1.08}, {scaleY:1, scaleX:1, duration:.5, ease:"back.out(1.4)"}, 0);
+}
+const viecBanh = (tl, p) => {                         // banh tự lăn đi, mèo đuổi theo
+  const bx = G("#banh", "x"), rong = B.san[2] - B.san[0]; let h = bx >= p.x ? 1 : -1, dich = bx + h*rong*.42;
+  if (dich > B.san[2] || dich < B.san[0]) { h = -h; dich = bx + h*rong*.42; }
+  dich = kep(dich, B.san[0] + 20, B.san[2] - 20); boBanh();
+  tl.add(lanBanh(dich, 1.1), 0); duoiBanh(tl, p, dich, h);
+};
+const viecDuoi = (tl, p) => { const x = G("#banh", "x"); duoiBanh(tl, p, x, x >= p.x ? 1 : -1); };
+function duoiBanh(tl, p, dich, h) {
+  const xaBanh = 78*B.meo, by = G("#banh", "y");
+  if (dich - h*xaBanh < B.san[0] - 30 || dich - h*xaBanh > B.san[2] + 30) h = -h;
+  xuongSan(tl, p);
+  di(tl, p, dich - h*xaBanh, by - 3, 1.7);
+  tl.add(() => { quay(h); doiTuThe("Ngoi"); matMeo("Mo"); });
+  for (let i = 0; i < 3; i++) {                       // vờn ba cái, banh nảy ra rồi lăn về
+    tl.to("#chan", {rotation:-74, duration:.26, ease:"power2.out"}, i ? "+=.28" : "+=.45")
+      .add(() => ctx.add(() => { const x0 = G("#banh", "x"); lanBanh(x0 + h*14*B.meo, .35).add(lanBanh(x0, .6, "sine.inOut"), .4); }), "-=.05")
+      .to("#chan", {rotation:0, duration:.4});
+  }
+  tl.add(() => matMeo("Vui")).add(() => matMeo("Mo"), "+=1.4");
+}
+const viecNhin = (tl, p) => { xuongSan(tl, p); tl.add(() => { doiTuThe("Ngoi"); matMeo("Mo"); }); };       // dậy (đang ở trên cao thì nhảy xuống), rồi theoBanh lo phần còn lại
+const tuNgu = () => lam(Math.random() < .5 ? viecNguTham : viecDem);
+
+/* ══════════════ E1. CẦM, NÉM, TÂNG BANH ══════════════
+   x: ngang · y: chỗ banh đứng trên sàn · h: độ cao so với sàn. Chỉ tính khi banh đang bay hoặc đang được cầm */
+const bong = {bay:false, cam:false, x:0, y:0, h:0, vx:0, vh:0, tang:0, xoay:0, vua:{}};
+const TRONG_LUC = 1150, NAY = .62;
+let nhinX, nhinY, matX, matY, datBanh, datMeo;
+function boBanh() { Object.assign(bong, {bay:false, cam:false, h:0, tang:0, doi:0}); $("#banh").classList.remove("cam"); $("#banhCao").style.transform = ""; $("#bongBanh").style.opacity = 1; }
+function veBanh(dx = 0) {
+  bong.xoay += dx / (25*B.banh) * 57.3;
+  datBanh[0](bong.x); datBanh[1](bong.y); datBanh[2](bong.xoay);
+  const z = bong.h > 4 ? 3000 : Math.round(bong.y); if (z !== bong.z) $("#banh").style.zIndex = bong.z = z; coXa("#banh", bong.y);
+  $("#banhCao").style.transform = `translateY(${-bong.h}px)`;
+  $("#bongBanh").style.opacity = 1 - Math.min(.8, bong.h/300);
+  // mèo dõi mắt theo
+  if (/Ngoi|Di/.test(meo.tuThe)) { const dx = bong.x - G("#meo", "x"), dy = bong.y - bong.h - G("#meo", "y") + 70; nhinX(kep(dx/16, -9, 9)); nhinY(kep(dy/40, -7, 3)); matX(kep(dx/40, -3.5, 3.5)); matY(kep(dy/50, -4, 3)); }
+}
+const thoiNhin = () => { nhinX(0); nhinY(0); matX(0); matY(0); };
+const nhunBanh = k => gsap.fromTo("#banhNhun", {scaleY:1 - k, scaleX:1 + k*.7}, {scaleY:1, scaleX:1, duration:.45, ease:"back.out(1.4)", overwrite:true});
+function toaDo(e) { const r = $("#giua").getBoundingClientRect(); return [(e.clientX - r.left)/cam.s, (e.clientY - r.top)/cam.s]; }
+
+function camBanh(e) {
+  if (!sanSang) return;
+  tatGoiY(); gsap.killTweensOf(["#banh", "#banhXoay", "#banhNhun"]);
+  const [px, py] = toaDo(e);
+  if (!bong.bay) Object.assign(bong, {x:G("#banh", "x"), y:G("#banh", "y"), h:0, tang:0});
+  Object.assign(bong, {cam:true, bay:true, doi:0, z:null, xoay:G("#banhXoay", "rotation"), lechX:bong.x - px, lechY:bong.y - bong.h - py, luc:performance.now(), quang:0, vet:[[performance.now(), px, py]], cx:px, cy:py});
+  daBanh = true; $("#banh").classList.add("cam"); henNgu?.kill();
+  if (meo.noi !== "san" || !/Ngoi|Di/.test(meo.tuThe) || tlMeo?.isActive()) lam(viecNhin);
+}
+function keoBanh(e) {
+  if (!bong.cam) return;
+  const [px, py] = toaDo(e), x0 = bong.x, dinh = py + bong.lechY;
+  bong.quang += Math.hypot(px - bong.cx, py - bong.cy); bong.cx = px; bong.cy = py;
+  bong.vet.push([performance.now(), px, py]); if (bong.vet.length > 6) bong.vet.shift();
+  bong.x = kep(px + bong.lechX, bienX()[0], bienX()[1]);
+  if (dinh > bong.y) bong.y = kep(dinh, B.san[1], B.san[3]);          // kéo xuống thấp: banh tiến ra trước
+  bong.h = Math.max(0, bong.y - dinh); veBanh(bong.x - x0); chamDo();
+}
+function thaBanh(e) {
+  if (!bong.cam) return;
+  bong.cam = false; $("#banh").classList.remove("cam"); boClick = performance.now(); keuMeo("mrr");
+  const nay = performance.now(), [px] = toaDo(e);
+  if (bong.quang < 9 && nay - bong.luc < 280) {        // chạm nhanh = tâng lên
+    bong.vh = 640; bong.vx = kep((bong.x - px)*7 + (B.tham[0] - bong.x)*.35, -170, 170); demTang(); nhunBanh(.2);
+  } else {                                             // kéo rồi thả = ném theo đà tay
+    const v = bong.vet.filter(m => nay - m[0] < 110), a = v[0], z = v.at(-1), dt = a ? Math.max(.016, (z[0] - a[0])/1000) : 1;
+    bong.vx = a ? kep((z[1] - a[1])/dt*.8, -900, 900) : 0; bong.vh = a ? kep(-(z[2] - a[2])/dt*.8, -900, 1080) : 0;
+  }
+}
+let boClick = 0;
+const bienX = () => { const r = cam.s ? VW()/cam.s : B.W, g = B.W/2; return [Math.max(g - r/2, -40) + 18, Math.min(g + r/2, B.W + 40) - 18]; };
+function demTang() {
+  bong.tang++; if (bong.tang < 2) return;
+  $("#soTang").textContent = "tâng " + bong.tang; gsap.fromTo("#soTang", {opacity:1, scale:1.25}, {scale:1, duration:.4, ease:"back.out(1.4)", overwrite:true}); gsap.to("#soTang", {opacity:0, duration:.6, delay:1.1});
+  if (bong.tang % 5 === 0) { ctx.add(nhayDen); matMeo("Vui"); gsap.delayedCall(1.2, () => ctx.add(() => meo.tuThe === "Ngoi" && matMeo("Mo"))); }
+}
+// Dây đèn chớp thành một đợt sóng dịu
+const nhayDen = () => gsap.fromTo(".bong ellipse", {scale:1}, {scale:1.7, duration:.28, stagger:.035, yoyo:true, repeat:1, ease:"sine.inOut", overwrite:true});
+
+/* Đồ vật phản ứng khi banh bay trúng: [vật, x, y, rộng, cao trong hệ của vật, phản ứng] */
+const VA = [
+  ["ban", -98, -226, 56, 50, () => CHAM.den()], ["tu", 0, -146, 54, 44, () => CHAM.radio()],
+  ["cayLon", -55, -185, 110, 140, () => CHAM.cay($(".dong [data-vat=cayLon]"))], ["cayLon2", -55, -185, 110, 140, () => CHAM.cay($(".dong [data-vat=cayLon2]"))],
+  ["cayTreo", -30, 88, 60, 110, () => CHAM.cay($("#cayTreo"))], ["cuaSo", -108, -236, 36, 240, () => rungRem()], ["cuaSo", 72, -236, 36, 240, () => rungRem()],
+  ["cuaSo", -60, -214, 120, 200, () => tlPhao?.restart()], ["dayDen", -210, 0, 420, 24, () => ctx.add(nhayDen)],
+  ["anh", -45, -30, 90, 90, () => ctx.add(() => gsap.fromTo("#anh > g", {y:"-=0", opacity:1}, {opacity:.6, duration:.2, yoyo:true, repeat:1, stagger:.08}))]
+];
+const rungRem = () => ctx.add(() => gsap.fromTo(".rem", {rotation:0}, {keyframes:[{rotation:2.6}, {rotation:-1.8}, {rotation:1}, {rotation:0}], duration:1.8, ease:"sine.inOut", overwrite:"auto"}));
+function chamDo() {
+  const by = bong.y - bong.h - 25*B.banh, nay = performance.now();
+  VA.forEach(([v, x, y, w, c, f], i) => {
+    const [X, Y, S] = B.vat[v], trong = bong.h > 30 && bong.x > X + x*S && bong.x < X + (x + w)*S && by > Y + y*S && by < Y + (y + c)*S, cu = bong.vua[i] || {};
+    if (trong && !cu.trong && !(bong.cam && i < 2) && nay - (cu.luc || 0) > 900) { cu.luc = nay; f(); } cu.trong = trong; bong.vua[i] = cu;
+  });
+}
+const MAT = [["dem", 64, -62, .82], ["tu", 54, -101, .6], ["ban", 100, -152, .6], ["ghe", 30, -66, .75]];       // mặt đỡ: nửa rộng, cao, độ nảy
+// máy chậm: chia khung hình dài thành nhiều bước nhỏ để banh vẫn rơi đúng tốc độ thật
+function buocBanh(t, ms) { const n = Math.ceil(Math.min(ms, 170)/34); for (let i = 0; i < n; i++) motBuoc(Math.min(ms, 170)/n); }
+function motBuoc(ms) {
+  if (!bong.bay || bong.cam) return;
+  const dt = Math.min(ms/1000, .034), x0 = bong.x, day0 = bong.y - bong.h; let [L, R] = bienX();
+  bong.vh -= TRONG_LUC*dt; bong.h += bong.vh*dt; bong.x += bong.vx*dt;
+  if (bong.x < L || bong.x > R) { bong.x = kep(bong.x, L, R); bong.vx *= -.7; }
+  if (bong.y - bong.h < 60 && bong.vh > 0) bong.vh *= -.4;                                        // trần nhà
+  const day = bong.y - bong.h;
+  if (bong.vh < 0) {
+    for (const [v, w, c, n] of MAT) { const [X, Y, S] = B.vat[v], m = Y + c*S;
+      if (day0 <= m + 1 && day > m && Math.abs(bong.x - X) < w*S) { bong.h = bong.y - m; const nhe = -bong.vh < 190; bong.vh = nhe ? 200 : -bong.vh*n; if (nhe) bong.vx = Math.sign(B.tham[0] - X || 1)*150; nhunBanh(.16); break; } }
+    // mèo đội đầu
+    const mx = G("#meo", "x"), my = G("#meo", "y"), dinh = my - (meo.tuThe === "Ngu" ? 100 : 158)*B.meo;
+    if (!khoa && (bong.doi || 0) < 2 && Math.abs(bong.x - mx) < 58*B.meo && day0 <= dinh + 6 && day > dinh && Math.abs(my - bong.y) < 130) {
+      bong.doi = (bong.doi || 0) + 1; bong.h = bong.y - dinh; bong.vh = 560; keuMeo("mew"); bong.vx = kep((bong.x - mx)*3 + (B.tham[0] - bong.x)*.4, -190, 190); demTang(); nhunBanh(.18);
+      ctx.add(() => { gsap.fromTo("#meoNhun", {scaleY:.9, scaleX:1.05}, {scaleY:1, scaleX:1, duration:.55, ease:"back.out(1.4)", overwrite:true}); if (meo.tuThe === "Ngu") lam(viecNhin); else if (meo.tuThe === "Ngoi") { matMeo("Vui"); gsap.delayedCall(.7, () => ctx.add(() => meo.tuThe === "Ngoi" && matMeo("Mo"))); } });
+    }
+  }
+  if (bong.h <= 0) {                                   // chạm sàn
+    bong.h = 0; const v = -bong.vh;
+    if (v > 40) { if (v > 130) { nhunBanh(Math.min(.28, v/2600)); bong.tang = 0; } bong.vh = v > 95 ? v*NAY : 0; }
+    else bong.vh = 0;
+    if (bong.vh === 0) bong.vx *= Math.exp(-1.7*dt);
+    if (bong.x < B.san[0]) bong.vx = Math.max(bong.vx, 70); if (bong.x > B.san[2]) bong.vx = Math.min(bong.vx, -70);
+    if (bong.vh === 0 && Math.abs(bong.vx) < 9) { bong.bay = false; veBanh(); thoiNhin(); lam(viecDuoi); return; }      // banh nằm yên: mèo chạy tới chơi
+  }
+  veBanh(bong.x - x0); chamDo(); henNgu?.restart(true);
+}
+/* Mèo đi theo banh lúc banh đang được cầm hoặc đang bay: xa thì chạy, gần thì chậm lại rồi ngồi, banh trong tầm thì với chân */
+const buom = {bay:false, x:0, y:0, voi:0};
+const theo = {di:false, v:0, luc:0, voi:0};
+let nhanHien = false, banhHien = false, daBanh = false, moiBanh = 0, doiGoiY = 0;
+const diem = {x:0, y:0, dat:false};
+function theoSang(t, ms) {                             // mắt người xem được dẫn theo mèo, trễ nhẹ cho êm
+  if (!datMeo) return; const x = G("#meo", "x"), y = G("#meo", "y"), k = diem.dat ? 1 - Math.exp(-ms/420) : 1, X = diem.x + (x - diem.x)*k, Y = diem.y + (y - diem.y)*k;
+  if (diem.dat && Math.abs(X - diem.x) + Math.abs(Y - diem.y) < .05) return; Object.assign(diem, {x:X, y:Y, dat:true});
+  $("#quangMeo").style.transform = `translate(${X}px,${Y}px)`; $("#tamDiem").style.transform = `translate(${B.W/2 + (X - B.W/2)*.55}px,${B.tham[1] + (Y - B.tham[1])*.5}px)`;
+}
+function theoBanh(t, ms) {
+  if (!sanSang) return;
+  const ranh = !khoa && !tlMeo?.isActive();
+  // lời nhắn: đợi mãi cho tới khi mèo được sờ; mèo đang bận thì tạm ẩn
+  const hien = !daChuc && ranh && !bong.bay && !thiepMo;
+  if (hien) $("#loiMeo").style.transform = `translate(${Math.max(0, 84 - G("#meo", "x"))}px,${-(meo.tuThe === "Ngu" ? 134 : 182)*B.meo*(xaGan["#meo"] || 1)}px)`;
+  if (hien !== nhanHien) { nhanHien = hien; gsap.to("#loiMeo", {autoAlpha:+hien, duration:hien ? .8 : .25, delay:hien ? .5 : 0, overwrite:true}); }
+  const hienB = !daBanh && t > doiGoiY && ranh && !bong.bay && !thiepMo;
+  if (hienB !== banhHien) { banhHien = hienB; const bx = G("#banh", "x"); moiBanh = t + 2.4; gsap.set("#loiBanh", {x:kep(bx, 76, B.W - (B === BO_CUC.doc ? 124 : 76)) - bx}); gsap.to("#loiBanh", {autoAlpha:+hienB, duration:hienB ? .8 : .25, delay:hienB ? 1.3 : 0, overwrite:true}); }
+  if (buom.bay && ranh && !bong.bay && meo.tuThe === "Ngoi") {          // mắt dõi theo bướm, bay sát thì khều
+    const dx = buom.x - G("#meo", "x"), dy = buom.y - G("#meo", "y") + 90*B.meo; buom.nhin = true;
+    nhinX(kep(dx/14, -11, 11)); nhinY(kep(dy/40, -7, 2)); matX(kep(dx/36, -3.5, 3.5)); matY(kep(dy/50, -4, 2));
+    if (Math.hypot(dx, dy) < 120*B.meo && t > buom.voi) { buom.voi = t + 1.6; ctx.add(() => { quay(dx >= 0 ? 1 : -1); gsap.timeline().to("#chan", {rotation:-112, duration:.24, ease:"power2.out"}).to("#chan", {rotation:0, duration:.4}, "+=.1"); }); }
+  } else if (buom.nhin && !bong.bay) { buom.nhin = false; thoiNhin(); }
+  if (hienB && !itDong && t > moiBanh) { moiBanh = t + 2.8; nhunBanh(.13); }        // banh nhún nhẹ như đang rủ chơi
+  if (!bong.bay || itDong || !ranh || meo.noi !== "san" || !/Ngoi|Di/.test(meo.tuThe)) return;
+  henNgu?.kill();
+  const dt = Math.min(ms/1000, .05), x = G("#meo", "x"), y = G("#meo", "y"), m = B.meo;
+  const dx = kep(bong.x, B.san[0] - 20, B.san[2] + 20) - x, dy = kep(bong.y - 3, B.san[1], B.san[3]) - y, xa = Math.abs(dx), h = dx >= 0 ? 1 : -1;
+  theo.luc += dt;
+  if (!theo.di && xa > 82*m && theo.luc > .35) { theo.di = true; theo.luc = 0; ctx.add(() => { gsap.to("#chan", {rotation:0, duration:.15, overwrite:true}); doiTuThe("Di", .3); matMeo("Mo"); }); buoc.play(); }
+  if (theo.di) {
+    const muon = xa < 46*m ? 0 : h*kep(xa*2.4, 90*m, 300*m);         // tốc độ mong muốn
+    theo.v += (muon - theo.v)*Math.min(1, dt*7);                     // đổi hướng hay dừng đều có đà
+    if (xa > 20*m) ctx.add(() => quay(h));
+    datMeo[0](x + theo.v*dt); datMeo[1](y + kep(dy, -60*dt, 60*dt)); $("#meo").style.zIndex = Math.round(y); coXa("#meo", y);
+    buoc.timeScale(Math.max(.5, Math.abs(theo.v)/(150*m)));
+    if (muon === 0 && Math.abs(theo.v) < 24*m && theo.luc > .35) { theo.di = false; theo.v = theo.luc = 0; buoc.pause(); ctx.add(() => { doiTuThe("Ngoi", .34); matMeo("Mo"); }); }
+  } else if (theo.luc > .5 && t > theo.voi && bong.h > 10 && bong.h < 210*m) {      // với chân bắt banh
+    theo.voi = t + 1.1; ctx.add(() => { if (xa > 20*m) quay(h); gsap.timeline().to("#chan", {rotation:-104, duration:.26, ease:"power2.out"}).to("#chan", {rotation:0, duration:.4, ease:"sine.inOut"}, "+=.12"); });
+  }
+}
+$("#banhCao svg").addEventListener("pointerdown", e => { e.preventDefault(); camBanh(e); });
+$("#cam").addEventListener("pointerdown", e => {       // banh đang bay thì chỉ cần chạm gần trúng
+  if (!bong.bay || bong.cam) return;
+  const [px, py] = toaDo(e); if (Math.hypot(px - bong.x, py - (bong.y - bong.h - 25*B.banh))*cam.s < 62) camBanh(e);
+}, true);
+addEventListener("pointermove", keoBanh, {passive:true}); addEventListener("pointerup", thaBanh); addEventListener("pointercancel", thaBanh);
+
+/* ══════════════ E2. CHẠM VÀO PHÒNG ══════════════ */
+/* TIẾNG MEO: không dùng file âm thanh. Dây thanh (sóng răng cưa + chút hơi) đi qua ba "khoang miệng" mở ra rồi khép lại.
+   Chỉ kêu khi được chạm, không tự kêu. Mỗi mốc: [giây, cao độ Hz, khoang 1, khoang 2] · to: độ lớn */
+const GIONG = {
+  meo:{moc:[[0,560,420,1100],[.1,700,620,1700],[.24,800,1150,2300],[.4,745,1000,1900],[.62,520,520,1150]], to:1.15, chu:"meo~"},
+  mew:{moc:[[0,720,480,1500],[.07,880,800,2300],[.17,930,1000,2500],[.34,740,560,1700]], to:.9, chu:"méo!"},
+  mrr:{moc:[[0,480,430,1200],[.12,560,520,1500],[.24,700,760,2000],[.36,840,820,2300]], to:.85, rung:27, chu:"mrr?"}
+};
+function phatMeo(ac, t, kieu, cao = 1) {
+  const {moc, to, rung} = GIONG[kieu], het = moc.at(-1)[0], tao = (loai, d) => { const n = ac["create" + loai](); for (const k in d) n[k] instanceof AudioParam ? n[k].value = d[k] : n[k] = d[k]; return n; };
+  const uon = (p, i, k = 1) => { p.setValueAtTime(moc[0][i]*k, t); moc.slice(1).forEach(m => p.linearRampToValueAtTime(m[i]*k, t + m[0])); };
+  const day = tao("Oscillator", {type:"sawtooth"}), run = tao("Oscillator", {frequency:6.5}), doRun = tao("Gain", {gain:9}), nguon = tao("Gain", {gain:.55});
+  uon(day.frequency, 1, cao); run.connect(doRun).connect(day.frequency); day.connect(nguon);
+  const dem = ac.createBuffer(1, ac.sampleRate*.7, ac.sampleRate), d = dem.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+  const hoi = tao("BufferSource", {buffer:dem}); hoi.connect(tao("Gain", {gain:.035})).connect(nguon);          // hơi thở
+  const ra = tao("Gain", {gain:0}), tran = tao("BiquadFilter", {type:"lowpass", frequency:5200, Q:.4});
+  [[2, 5, 1], [3, 7, .55], [0, 6, .13]].forEach(([i, Q, g]) => { const f = tao("BiquadFilter", {type:"bandpass", Q, frequency:4100}); if (i) uon(f.frequency, i); nguon.connect(f).connect(tao("Gain", {gain:g})).connect(tran); });
+  nguon.connect(tao("BiquadFilter", {type:"lowpass", frequency:900})).connect(tao("Gain", {gain:.22})).connect(tran);  // âm nền ấm, đỡ gắt
+  if (rung) { const am = tao("Gain", {gain:.6}), lr = tao("Oscillator", {frequency:rung}), dr = tao("Gain", {gain:.4}); lr.connect(dr).connect(am.gain); tran.connect(am).connect(ra); lr.start(t); lr.stop(t + het + .15); } else tran.connect(ra);
+  ra.gain.setValueAtTime(0, t); ra.gain.linearRampToValueAtTime(to*.55, t + .05); ra.gain.linearRampToValueAtTime(to, t + het*.4); ra.gain.linearRampToValueAtTime(to*.6, t + het*.75); ra.gain.linearRampToValueAtTime(0, t + het + .06);
+  ra.connect(ac.destination); [day, run, hoi].forEach(n => { n.start(t); n.stop(t + het + .15); });
+}
+// Tiếng "rừ rừ" lúc được vuốt: hơi thở rung 25 lần mỗi giây
+function phatRu(ac, t, dai = 1.5) {
+  const dem = ac.createBuffer(1, ac.sampleRate*dai, ac.sampleRate), d = dem.getChannelData(0); for (let i = 0; i < d.length; i++) { const x = i/ac.sampleRate, r = Math.sin(x*25*Math.PI); d[i] = (Math.random()*2 - 1)*r*r*r*r*(.75 + .25*Math.sin(x*4.2)); }
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = dem; f.type = "bandpass"; f.frequency.value = 330; f.Q.value = .8;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .25); g.gain.setValueAtTime(.5, t + dai - .4); g.gain.linearRampToValueAtTime(0, t + dai); n.connect(f).connect(g).connect(ac.destination); n.start(t);
+}
+let acMeo = null, lucKeu = 0;
+function hienChu(chu, lau = .75, giua = false) {                       // chữ nhỏ nổi cạnh đầu mèo
+  const x0 = G("#meo", "x"), y = -(/Ngu/.test(meo.tuThe) ? 124 : giua ? 178 : 160)*B.meo*(xaGan["#meo"] || 1), x = giua ? kep(x0, 84, B.W - 84) - x0 : x0 < 130 ? 34*B.meo : -92*B.meo;
+  gsap.killTweensOf("#tiengMeo"); $("#tiengMeo").textContent = chu;
+  gsap.fromTo("#tiengMeo", {x, y, xPercent:giua ? -50 : 0, scale:.6, autoAlpha:0}, {y:y - 14, scale:1, autoAlpha:1, duration:.3, ease:"back.out(1.4)"}); gsap.to("#tiengMeo", {y:y - 34, autoAlpha:0, duration:.7, delay:lau, ease:"sine.in"});
+}
+const haMieng = () => gsap.fromTo("#dau .ngap", {scale:0}, {scale:.5, duration:.13, yoyo:true, repeat:1, repeatDelay:.1, ease:"sine.inOut"});
+function keuMeo(kieu, tuKeu = false, chu = "") {                       // tuKeu: mèo tự kêu, chỉ ra tiếng khi nhạc đang bật
+  const nay = performance.now(); if (nay - lucKeu < 650) return; lucKeu = nay;
+  try {
+    if (!tuKeu) { acMeo ??= new (window.AudioContext || window.webkitAudioContext)(); acMeo.resume(); }
+    if (!tuKeu || acMeo?.state === "running" && nhac.dang()) phatMeo(acMeo, acMeo.currentTime + .04, kieu, .94 + Math.random()*.14);
+  } catch { /* máy không có âm thanh: vẫn còn chữ */ }
+  ctx.add(() => hienChu(chu || GIONG[kieu].chu, chu ? 2.2 : .75, !!chu)); haMieng();
+}
+function keuRu() { try { acMeo ??= new (window.AudioContext || window.webkitAudioContext)(); acMeo.resume(); phatRu(acMeo, acMeo.currentTime + .03); } catch { /* không có âm thanh */ } }
+
+/* ══════════════ E1b. LÀM NŨNG ══════════════ */
+const san = (tl, p) => { thucDay(tl); xuongSan(tl, p); };              // đang ngủ thì vươn vai, đang ở cao thì nhảy xuống
+const ruRu = (tl, vt) => tl.fromTo("#ruRu", {opacity:0, y:6}, {opacity:1, y:-6, duration:.6, repeat:1, yoyo:true, repeatDelay:1.1}, vt);
+const viecNghieng = (tl, p) => {                      // nghiêng đầu, mắt tròn, rủ chơi
+  san(tl, p); tl.add(() => { doiTuThe("Ngoi"); matMeo("Mo"); }).add(() => keuMeo("mew", true, CONFIG.ruChoi[luotNung % CONFIG.ruChoi.length]), "+=.5")
+    .to("#dau", {rotation:15, duration:.55}, "<").to("#chan", {rotation:-88, duration:.3}, "<.2").to("#chan", {rotation:-66, duration:.2, repeat:5, yoyo:true})
+    .to("#chan", {rotation:0, duration:.35}).to("#dau", {rotation:-12, duration:.6}, "<").to("#dau", {rotation:0, duration:.5}, "+=.7");
+};
+const viecLan = (tl, p) => {                          // lăn ngửa khoe bụng, bốn chân quơ quơ
+  san(tl, p); tl.add(() => { doiTuThe("Ngua", .55); matMeo("Vui"); }).to("#dau", {rotation:-30, duration:.55}, "<");
+  ruRu(tl, "<.5"); tl.fromTo("#meoNhun", {rotation:0}, {rotation:4, duration:.42, repeat:7, yoyo:true}, "<").fromTo(".cn", {rotation:-9}, {rotation:11, transformOrigin:"50% 100%", duration:.3, stagger:{each:.1, repeat:9, yoyo:true}}, "<")
+    .to("#dau", {rotation:-14, duration:.7, repeat:3, yoyo:true}, "<").to("#dau", {rotation:0, duration:.4}); ngoi(tl);
+};
+const viecDui = (tl, p) => {                          // đi lại thật gần, dụi đầu vào người xem
+  san(tl, p); di(tl, p, kep(p.x, B.W*.42, B.W*.6), B.san[3]);
+  tl.add(() => { doiTuThe("Ngoi"); matMeo("Vui"); }).to("#meo", {scale:1.32, duration:.8}, "+=.1"); ruRu(tl, "<.3");
+  tl.to("#dau", {rotation:14, x:9, duration:.42}, "<").to("#dau", {rotation:-14, x:-9, duration:.62, repeat:3, yoyo:true}).to("#dau", {rotation:0, x:0, duration:.4}).add(() => matMeo("Mo")).to("#meo", {scale:1, duration:.8}, "+=.4");
+};
+const viecNhoi = (tl, p) => {                         // nằm nhồi bột, hai tay thay phiên
+  san(tl, p); tl.add(() => { doiTuThe("Ngu"); matMeo("Vui"); gsap.to("#zzzVT", {autoAlpha:0, duration:.2, overwrite:true}); }).to("#tay", {x:-16, duration:.5}, "+=.1"); ruRu(tl, "<");
+  for (let i = 0; i < 5; i++) tl.to("#tay > g:first-child", {x:-13, duration:.3}).to("#tay > g:last-child", {x:9, duration:.3}, "<").to("#meoNhun", {scaleY:i % 2 ? 1 : .965, duration:.3}, "<").to("#tay > g:first-child", {x:0, duration:.3}).to("#tay > g:last-child", {x:-6, duration:.3}, "<");
+  tl.to("#tay", {x:30, duration:.4}).to("#tay > g", {x:0, duration:.25}, "<").to("#meoNhun", {scaleY:1, duration:.25}, "<"); ngoi(tl);
+};
+const viecVuot = tl => {                              // đang được ngón tay vuốt: nhắm mắt tận hưởng
+  tl.add(() => { if (meo.tuThe !== "Ngu") { doiTuThe("Ngoi"); matMeo("Vui"); } }); ruRu(tl, .1); tl.to("#meoNhun", {scaleX:1.03, scaleY:.97, duration:.4, repeat:5, yoyo:true}, .1).add(() => meo.tuThe === "Ngoi" && matMeo("Mo"), "+=.6");
+};
+let luotNung = 0, luotSo = 0;
+// Không ai chạm: lần lượt rủ chơi → lăn ngửa → lại gần dụi → đi ngủ, rồi lại dậy
+function ranhRoi() {
+  if (!sanSang || bong.bay || khoa) return;
+  if (itDong) return void (meo.tuThe !== "Ngu" && tuNgu());
+  const k = luotNung++ % 5; k === 4 ? tuNgu() : lam([viecNghieng, viecLan, viecCua, viecDui][k]);
+}
+// Vuốt mèo bằng ngón tay hoặc chuột: đầu nghiêng theo tay, kêu rừ rừ
+let vuot = null;
+$("#meo svg").addEventListener("pointerdown", e => { if (sanSang && !bong.bay) vuot = {x:e.clientX, y:e.clientY, d:0, keu:0, on:false}; });
+addEventListener("pointermove", e => {
+  if (!vuot || bong.cam) return;
+  vuot.d += Math.hypot(e.clientX - vuot.x, e.clientY - vuot.y); vuot.x = e.clientX; vuot.y = e.clientY; if (vuot.d < 60 || khoa) return;
+  const nay = performance.now(); vuot.on = true; tatGoiY();
+  if (nay - vuot.keu > 1500) { vuot.keu = nay; keuRu(); moLoi(); if (!tlMeo?.isActive() || !vuot.lam) { vuot.lam = 1; lam(viecVuot); } }
+  if (!itDong) nhinX(kep((toaDo(e)[0] - G("#meo", "x"))/5, -13, 13));
+}, {passive:true});
+const thoiVuot = () => { if (vuot?.on) { boClick = performance.now(); thoiNhin(); } vuot = null; };
+addEventListener("pointerup", thoiVuot); addEventListener("pointercancel", thoiVuot);
+const moLoi = () => { if (!daChuc) { daChuc = true; gsap.delayedCall(itDong ? .1 : 1.5, () => ctx.add(() => moThiep(true))); } };
+
+const CHAM = {
+  meo() {
+    keuMeo("meo"); const dau = !daChuc; moLoi();
+    if (meo.tuThe === "Ngu") lam((tl, p) => { thucDay(tl); ngoi(tl); });
+    else if (dau || meo.noi !== "san") lam(meo.noi === "cua" ? (tl, p) => { xuongSan(tl, p); ngoi(tl); } : viecVui);
+    else lam([viecLan, viecDui, viecNhoi, viecVui][luotSo++ % 4]);        // mỗi lần sờ là một kiểu nũng khác
+  },
+  san:(x, y) => lam(viecDi(x, y)),
+  banh:() => lam(viecBanh), cuaSo:() => lam(viecCua), dem:() => lam(viecDem),
+  den() { ctx.add(() => doiDen(!denBat)); },
+  radio() { ctx.add(() => { doiNot(); nhac.doi(); }); },
+  cay(e, k = 1) { ctx.add(() => gsap.to(e.querySelectorAll(".la"), {keyframes:[-7, 7, -5.5, 5, -3].map(g => ({rotation:g*k, duration:.42/Math.sqrt(k), ease:"sine.inOut"})), stagger:.04, overwrite:true, onComplete:() => ctx.add(layLa)})); }
+};
+function denBan(bat, giay) {                          // riêng cái đèn bàn
+  denBat = bat;
+  gsap.to("#chupSang", {opacity:+bat, duration:giay, ease:"sine.inOut"});
+  gsap.to("#sDen", {opacity:+bat, duration:giay*1.3, ease:"sine.inOut", overwrite:true, onComplete:() => bat && !itDong && ctx.add(denTho)});
+}
+// Tắt đèn: đèn dịu xuống → phòng ngả tím đêm → trăng rọi vào, dây đèn và đom đóm sáng lên. Bật đèn thì ngược lại
+function doiDen(bat) {
+  const g = itDong ? .2 : 1, o = {ease:"sine.inOut", overwrite:"auto"};
+  denBan(bat, .8*g); giaoDien(bat);
+  gsap.to("#toiPhong", {opacity:bat ? 0 : .6, duration:1.7*g, delay:bat ? 0 : .25*g, ...o});
+  gsap.to("#vienDem", {opacity:+!bat, duration:1.7*g, delay:bat ? 0 : .25*g, ...o}); gsap.to("#vien", {opacity:bat ? 1 : .35, duration:1.7*g, ...o});
+  gsap.to("#trang", {opacity:+!bat, duration:2*g, delay:bat ? 0 : .6*g, ...o});
+  gsap.to("#nangTrang", {opacity:0, duration:2.2*g, delay:bat ? 0 : .9*g, ...o});
+  gsap.to("#tamDiem", {opacity:bat ? 1 : .55, duration:1.7*g, ...o}); gsap.to("#luongTrang", {opacity:bat ? .5 : 1, duration:2*g, delay:bat ? 0 : .8*g, ...o}); gsap.to("#quangMeo", {opacity:bat ? 1 : .5, duration:1.7*g, ...o});
+  gsap.to("#sDem", {opacity:+!bat, duration:1.8*g, delay:bat ? 0 : .7*g, ...o}); gsap.to("#sMay", {opacity:+!bat, duration:1.6*g, delay:bat ? 0 : .5*g, ...o});
+  gsap.to("#sTham", {opacity:bat ? 1 : .22, duration:1.5*g, overwrite:true, ease:"sine.inOut", onComplete:() => bat && !itDong && ctx.add(() => tho("#sTham", {opacity:.8}, 5))});
+  gsap.to("#buiSang, .bui", {scale:bat ? 1 : 2, duration:1.8*g, ease:"sine.inOut"});
+  if (!itDong) gsap.delayedCall(bat ? .1 : .9, () => ctx.add(nhayDen));
+}
+function giaoDien(bat) {                              // màu nút, tờ giấy, thanh trình duyệt
+  document.documentElement.dataset.den = bat ? "bat" : "tat"; $("meta[name=theme-color]").content = bat ? "#8F7155" : "#1D1846";
+  $("#tatDen").setAttribute("aria-pressed", !bat); $("#tatDen").setAttribute("aria-label", bat ? "Tắt đèn" : "Bật đèn");
+}
+function denNgay() { giaoDien(true); gsap.set(".toiDem", {opacity:0}); gsap.set("#vien, #chupSang, #sDen, #sTham", {opacity:1}); gsap.set("#denTat", {opacity:0}); gsap.set("#tamDiem, #quangMeo", {opacity:1}); gsap.set("#luongTrang", {opacity:.5}); }
+const denTho = () => gsap.to("#sDen", {opacity:.82, duration:4, ease:"sine.inOut", repeat:-1, yoyo:true});
+let kieuNot = 0;
+function doiNot() { const m = [["♪","♫","♪"],["♩","♬","♩"],["♫","♬","♪"]][++kieuNot % 3]; $$("#not text").forEach((t, i) => t.textContent = m[i]); gsap.fromTo("#not", {scale:1.35, transformOrigin:"50% 100%"}, {scale:1, duration:.8, ease:"back.out(1.4)"}); }
+
+$("#cam").addEventListener("click", e => {
+  if (!sanSang || performance.now() - boClick < 350) return;
+  tatGoiY();
+  const o = e.target.closest("[data-cham]"); if (!o) return;
+  if (o.dataset.cham === "san") { const r = $("#giua").getBoundingClientRect(); CHAM.san((e.clientX - r.left)/cam.s, (e.clientY - r.top)/cam.s); }
+  else if (o.dataset.cham === "cay") CHAM.cay(document.querySelector(`.dong [data-vat=${o.dataset.vat}]`));
+  else if (o.dataset.cham === "banh") { if (!bong.bay) { camBanh(e); bong.cam = false; $("#banh").classList.remove("cam"); bong.vh = 640; bong.vx = kep((B.tham[0] - bong.x)*.6, -170, 170); demTang(); nhunBanh(.2); keuMeo("mrr"); } }      // chạm vào lời mời cũng tung banh
+  else CHAM[o.dataset.cham]();
+});
+$$("[data-vat^=cayLon]").forEach(g => g.dataset.cham = "cay");
+$("#cayTreo").dataset.cham = "cay";
+$$("#phim button").forEach(b => b.onclick = () => { if (sanSang) { tatGoiY(); CHAM[b.dataset.lenh](); } });
+
+/* ══════════════ F. LỜI CHÚC ══════════════ */
+const quayToi = (dich, giay, ease = "sine.inOut") => gsap.to(cam, {...dich, duration:itDong ? .01 : giay, ease, onUpdate:apCam, overwrite:true});
+function moThiep(lanDau) {
+  thiepMo = true; tatGoiY();
+  quayToi(camThiep(), 1.6);
+  gsap.to("#moThiep", {autoAlpha:0, duration:.3});
+  gsap.fromTo("#thiep", {y:$("#thiep").offsetHeight + 40, autoAlpha:1}, {y:0, duration:itDong ? .01 : 1.5, ease:"power2.out"});
+  if (lanDau && !itDong) gsap.timeline({delay:1.1})
+    .fromTo("#loiChuc span", {opacity:0, y:5}, {opacity:1, y:0, duration:.9, ease:"power2.out", stagger:CONFIG.nhipChu})
+    .fromTo("#dongNho, #xemLai", {opacity:0}, {opacity:1, duration:1.2, ease:"sine.inOut"}, ">-.2");
+}
+function dongThiep() {
+  thiepMo = false; quayToi(camToan(), 1.3);
+  gsap.to("#thiep", {y:$("#thiep").offsetHeight + 40, duration:itDong ? .01 : 1, ease:"sine.inOut", onComplete:() => gsap.set("#thiep", {autoAlpha:0})});
+  gsap.to("#moThiep", {autoAlpha:1, duration:.6, delay:.6});
+  if (!daGoiYSau && (denBat || !daBanh)) { daGoiYSau = true; doiGoiY = gsap.ticker.time + 9.5; $("#goiY").textContent = !denBat ? CONFIG.goiYDem : daBanh ? CONFIG.goiYDen : CONFIG.goiYSau; $("#goiY").classList.add("cao"); gsap.timeline({delay:1.4}).to("#goiY", {opacity:1, duration:1.2}).to("#goiY", {opacity:0, duration:1.6}, "+=5"); }
+}
+function tatGoiY() { gsap.to("#goiY", {opacity:0, duration:.6, overwrite:true}); }
+
+/* ══════════════ G. CHUYỂN ĐỘNG NỀN (chậm, lệch nhịp) ══════════════ */
+// tlNen: đồng hồ riêng cho mọi thứ lay động chậm, cập nhật cách một khung hình: mắt không nhận ra mà máy nhẹ đi nhiều
+let tlNen = null, demKhung = 0, don = 0;
+const nua = (tw, tre = 0) => { tlNen.add(tw, tlNen.time() + tre); return tw; };
+const nhipNen = (t, ms) => { don += Math.min(ms, 100); if (++demKhung % 2 || !tlNen) return; tlNen.time(tlNen.time() + don/1000*gsap.globalTimeline.timeScale()); don = 0; };
+const tho = (el, den, giay, {delay = 0, ...them} = {}) => nua(gsap.to(el, {...den, duration:giay, ease:"sine.inOut", repeat:-1, yoyo:true, ...them}), delay);
+const trongKhung = e => { const r = e.getBoundingClientRect(); return r.right > -80 && r.left < VW() + 80; };
+// lá ở tiền cảnh đứng yên: lớp đó có làm mờ, lay là máy phải làm mờ lại từng khung
+const layLa = () => $$(".la").filter(e => !e.closest("#truoc") && trongKhung(e)).forEach((e, i) => { if (e._lay?.parent !== tlNen && !gsap.isTweening(e)) e._lay = tho(e, {rotation:i % 2 ? 3.5 : -3}, 3.2 + i % 5*.5, {delay:i % 7*.25}); });
+function nenSong() {
+  layLa(); phongSong();
+  tho(".rem", {skewX:.9}, 5, {stagger:1.3});
+  $$(".bong").forEach((b, i) => tho(b, {opacity:.35}, 1.8 + i*7 % 5*.5, {delay:i*3 % 7*.35}));
+  tho("#sDay", {opacity:.7}, 4.4); tho("#sTham", {opacity:.8}, 5);
+  gsap.to("#kimPhut", {rotation:360, svgOrigin:"42 -103", duration:240, ease:"none", repeat:-1});
+  $$(".bui").forEach((b, i) => { gsap.set(b, {x:B.sDen[0] - B.sDen[2]*.3 + (i*61 % 100)/100*B.sDen[2]*.6, y:B.sDen[1] + (i*37 % 100)/100*B.sDen[2]*.42}); tho(b, {x:"+=" + (i % 2 ? 22 : -20), y:"-=" + (22 + i*3)}, 5 + i % 4*.6); tho(b, {opacity:.95}, 2.6 + i % 3*.7, {delay:i*.4}); });
+  // nốt nhạc
+  gsap.fromTo("#not text", {x:0, y:0, opacity:0}, {keyframes:[{x:i => [8,-6,14][i], y:-22, opacity:.95, duration:2}, {x:i => [-4,8,2][i], y:-50, opacity:0, duration:2.2}], ease:"sine.inOut", stagger:{each:1.7, repeat:-1, repeatDelay:.9}});
+}
+function muaRoi() {
+  $$(".mua").forEach((m, i) => gsap.fromTo(m, {yPercent:-50}, {yPercent:0, duration:[2.5, 1.7][i], ease:"none", repeat:-1}));
+  $$(".vet").forEach((v, i) => nua(gsap.timeline({repeat:-1, repeatDelay:1 + i*.4}).fromTo(v, {y:-205, opacity:0}, {y:-150, opacity:1, duration:2, ease:"sine.inOut"}).to(v, {y:-60 + i*6, duration:3, ease:"sine.inOut"}).to(v, {y:0, opacity:0, duration:2.2, ease:"sine.in"}), i*1.7));
+  tlPhao = gsap.timeline({repeat:-1, repeatRefresh:true, repeatDelay:8, delay:4}).set("#phao", {x:() => gsap.utils.random(-50, 50), y:() => gsap.utils.random(-180, -125), scale:.1, opacity:0}).to("#phao", {scale:() => gsap.utils.random(.9, 1.4), duration:2.2, ease:"power2.out"}).to("#phao", {opacity:.9, duration:.6}, "<").to("#phao", {opacity:0, y:"+=6", duration:1.7, ease:"sine.inOut"}, "<.9");
+}
+const khoiTra = () => $$("#khoi path").forEach((k, i) => nua(gsap.fromTo(k, {y:5, scaleX:.7, opacity:0, transformOrigin:"50% 100%"}, {keyframes:[{y:0, scaleX:1.1, opacity:.75, duration:2.4}, {y:-9, scaleX:-.5, opacity:0, duration:2.8}], ease:"sine.inOut", repeat:-1}), i*2.3));
+const hen = (giay, viec) => gsap.delayedCall(giay, () => ctx.add(viec));
+function phongSong() {
+  // laptop tự gõ từng dòng · thành phố bật tắt đèn · radio nhún theo nhạc
+  gsap.timeline({repeat:-1, repeatDelay:2.5}).fromTo(".gc", {scaleX:0}, {scaleX:1, transformOrigin:"0% 50%", duration:1.7, ease:"steps(9)", stagger:2.1}).to(".gc", {scaleX:0, duration:.01}, "+=3");
+  const pho = () => { gsap.utils.shuffle($$("#denPho circle")).slice(0, 2).forEach(c => c.setAttribute("opacity", c.getAttribute("opacity") > .3 ? .12 : .85)); hen(1.9, pho); }; hen(1.5, pho);
+  gsap.timeline({repeat:-1, repeatDelay:.1}).fromTo(".loa", {scale:1, opacity:() => nhac.dang() ? .9 : 0}, {scale:2.3, opacity:0, transformOrigin:"50% 50%", duration:1.3, ease:"sine.out"}).eventCallback("onRepeat", function () { this.invalidate(); });
+  hen(7, gioThoang); hen(5, bayBuom);
+}
+// Một làn gió đi ngang phòng: rèm → cây treo, cây trái → ảnh → cây phải
+function gioThoang() {
+  rungRem(); const c = (q, tre) => hen(tre, () => CHAM.cay($(q), .55)); c("#cayTreo", .5); c(".dong [data-vat=cayLon]", .3); c(".dong [data-vat=cayLon2]", 1.3);
+  gsap.to("#anh > g", {keyframes:[{rotation:"+=4"}, {rotation:"-=6.5"}, {rotation:"+=2.5"}], transformOrigin:"50% 0%", duration:1.9, delay:.9, stagger:.12, ease:"sine.inOut"});
+  hen(gsap.utils.random(10, 15), gioThoang);
+}
+// Bướm bay vào, lượn quanh mèo, đậu nghỉ trên ghế rồi bay đi
+function bayBuom() {
+  const [gx, gy, gs] = B.vat.ghe, mx = G("#meo", "x"), my = G("#meo", "y"), vao = B.W*.5 - VW()/cam.s/2 - 30, ra = B.W*.5 + VW()/cam.s/2 + 40;
+  const D = [[vao, B.H*.52, 0], [mx - 70*B.meo, my - 205*B.meo, 2.6], [mx + 62*B.meo, my - 150*B.meo, 1.5], [mx + 10*B.meo, my - 235*B.meo, 1.5], [gx + 4, gy - 72*gs, 2.2]];
+  const vo = gsap.to("#canhT, #canhP", {scaleX:.22, svgOrigin:"0 0", duration:.13, repeat:-1, yoyo:true, ease:"sine.inOut"}), nhun = gsap.to("#buomNhun", {y:5, duration:.45, repeat:-1, yoyo:true, ease:"sine.inOut"});
+  const veB = () => { buom.x = G("#buom", "x"); buom.y = G("#buom", "y"); }, tl = gsap.timeline({onUpdate:veB, onComplete:() => { buom.bay = false; vo.kill(); nhun.kill(); gsap.set("#buom", {autoAlpha:0}); hen(gsap.utils.random(12, 20), bayBuom); }});
+  gsap.set("#buom", {x:D[0][0], y:D[0][1], zIndex:2900, autoAlpha:1, rotation:12}); buom.bay = true; veB();
+  D.slice(1).forEach(([x, y, g]) => tl.to("#buom", {x, duration:g, ease:"sine.inOut"}).to("#buom", {y, duration:g, ease:"power1.inOut"}, "<").to("#buom", {rotation:x > G("#buom", "x") ? 14 : -14, duration:g*.4}, "<"));
+  tl.add(() => { vo.timeScale(.16); nhun.pause(); }).to({}, {duration:3.4}).add(() => { vo.timeScale(1); nhun.play(); }).to("#buom", {x:ra, duration:2.6, ease:"sine.in"}).to("#buom", {y:B.H*.3, duration:2.6, ease:"sine.inOut"}, "<");
+}
+function meoSong() {                                  // thở, đuôi, tai, zzz
+  tho("#loiMeo span", {y:-4}, 1.7);
+  tho("#than", {scaleY:1.045, scaleX:1.012, svgOrigin:"0 0"}, 3);
+  nua(gsap.fromTo(".duoi", {rotation:-6, svgOrigin:"-46 -30"}, {rotation:10, duration:1.3, ease:"sine.inOut", repeat:-1, yoyo:true}));
+  nua(gsap.fromTo(".duoiT", {rotation:-2.5, svgOrigin:"70 -18"}, {rotation:3, duration:2.4, ease:"sine.inOut", repeat:-1, yoyo:true}));
+  gsap.timeline({repeat:-1, repeatDelay:5}).to("#dau .taiT", {rotation:-9, svgOrigin:"-33 -24", duration:.17, repeat:3, yoyo:true, delay:3});
+  gsap.timeline({repeat:-1, repeatDelay:2}).fromTo(".z", {x:0, y:0, opacity:0}, {keyframes:[{x:i => -6 - 5*i, y:-28, opacity:.95, duration:1.6}, {x:i => 2 - 7*i, y:-64, opacity:0, duration:1.9}], ease:"sine.inOut", stagger:1.1});
+}
+function taoBuoc() {                                  // vòng lặp bước chân, chỉ chạy khi mèo đi
+  const tl = gsap.timeline({paused:true, repeat:-1, defaults:{duration:.26, ease:"sine.inOut", yoyo:true, repeat:1}});
+  $$(".cg").forEach(c => { const d = c.querySelector("path").getAttribute("d").match(/M(-?\d+)/)[1], a = c.classList.contains("a") ? 1 : -1; gsap.set(c, {svgOrigin:`${d} -36`}); tl.fromTo(c, {rotation:-22*a}, {rotation:22*a}, 0); });
+  return tl.to("#dauNhun", {y:2.5, duration:.13, repeat:3}, 0);
+}
+
+/* ══════════════ H. CẢNH MỞ ĐẦU (khoảng 5 giây rồi mèo nằm ngủ) ══════════════ */
+function datLai() {
+  sanSang = khoa = daChuc = thiepMo = false; lenhCho = null; henNgu?.kill(); tlMeo?.kill();
+  Object.assign(meo, {tuThe:null, noi:"san", huong:1}); latMeo.k = 1; gsap.killTweensOf(latMeo); gsap.set("#meoLat", {scaleX:1, svgOrigin:"0 0"});
+  // MỖI KHỚP CHỈ CÓ MỘT TÂM XOAY, đặt một lần ở đây. Đổi tâm giữa chừng sẽ để lại độ lệch cộng dồn, lâu dần đầu tách khỏi thân
+  [["#meoNhun", "0 0"], ["#dauVT", "0 0"], ["#dauNhin", "0 34"], ["#dauNhun", "0 0"], ["#dau", "0 40"], ["#chan", "38 -42"], ["#tay", "0 0"]].forEach(([e, svgOrigin]) => { const g = $(e)._gsap; if (g) { g.xOffset = g.yOffset = 0; } gsap.set(e, {rotation:0, scale:1, x:0, y:0}); gsap.set(e, {svgOrigin, smoothOrigin:false}); }); gsap.set("#duoiSau", {svgOrigin:"-46 -30"}); doiTuThe("Ngoi", 0);
+  boBanh(); denNgay(); diem.dat = false;
+  // tâm xoay đặt MỘT lần ở đây, các chuyển động sau không khai lại (khai lại mỗi lần là máy phải tính lại kiểu dáng)
+  gsap.set(".la, #banhXoay, #banhNhun", {svgOrigin:"0 0"}); gsap.set(".bong ellipse", {transformOrigin:"50% 50%"}); gsap.set(".rem", {transformOrigin:"50% 0%"});
+  datBanh = ["x", "y", "rotation"].map((k, i) => gsap.quickSetter(i < 2 ? "#banh" : "#banhXoay", k, i < 2 ? "px" : "deg")); bong.z = null; datMeo = ["x", "y"].map(k => gsap.quickSetter("#meo", k, "px"));
+  ["Nham", "Mo", "Vui"].forEach(k => gsap.set(".dau .m" + k, {autoAlpha:+(k === "Mo")}));
+  gsap.set("#meo", {x:B.tham[0] - 34*B.meo, y:B.tham[1]}); gsap.set("#banh", {x:B.tham[0] + 62*B.meo, y:B.tham[1] + 3, zIndex:Math.round(B.tham[1] + 3)}); sau();
+  gsap.set(".ngap", {scale:0, svgOrigin:"0 22"}); gsap.set("#tay", {x:30}); gsap.set("#zzz .z, .vet, #not text", {opacity:0});
+  gsap.set("#thiep, #moThiep", {autoAlpha:0}); gsap.set("#goiY", {opacity:0});
+  gsap.set("#loiChuc span, #dongNho, #xemLai", {opacity:1, y:0});
+  buoc = taoBuoc(); theo.di = nhanHien = banhHien = daBanh = false; gsap.set("#loiBanh, #tiengMeo", {autoAlpha:0}); theo.v = 0; gsap.set("#loiMeo", {autoAlpha:0}); luotNung = luotSo = 0; vuot = null; buom.bay = false; gsap.set("#meo", {scale:1});
+}
+function sanSangRoi() { sanSang = true; if (!itDong) { henNgu = gsap.delayedCall(12, ranhRoi); } gsap.set("#banh", {zIndex:Math.round(G("#banh", "y"))}); coXa("#banh", G("#banh", "y")); sau(); }
+
+function moDau() {
+  tlNen = gsap.timeline({paused:true}); datLai();
+  denBat = true;
+  if (itDong) {
+    Object.assign(cam, camToan()); apCam(); gsap.set("#meo", {x:B.tham[0], y:B.tham[1]}); gsap.set("#banh", {x:B.banhNha[0], y:B.banhNha[1]});
+    gsap.set("#khoi path, #not text", {opacity:.7}); gsap.set("#not text", {x:i => i*6, y:i => -14*i});
+    doiTuThe("Ngu", 0); matMeo("Nham"); sanSangRoi(); return;
+  }
+  // ── MÀN MỞ ĐẦU (2,3 giây): mèo ngồi giữa, banh nảy lăn vào, hất lên, đội đầu, cười
+  const m = B.meo, x0 = B.tham[0], y0 = B.tham[1], gan = camCan();
+  Object.assign(cam, gan, {s:gan.s*.8, x:x0, y:y0 - 62*m, sy:VH()*.5}); apCam();
+  denBat = false; gsap.set("#phong", {autoAlpha:1}); gsap.set("#truoc, #chupSang, #sDen, #sDay, .bong, .bui, #khoi path, .mua, #vetMua", {opacity:0});
+  gsap.set("#vien", {opacity:.22}); gsap.set("#tatDen, #nhac", {autoAlpha:0});
+  meo.huong = latMeo.k = -1; gsap.set("#meoLat", {scaleX:-1}); gsap.set("#dauVT", {x:-TU_THE.Ngoi.dau[0]}); gsap.set("#meo", {x:x0, y:y0});
+  meoSong();
+  const b = {x:x0 - VW()/cam.s/2 - 34*B.banh, h:62*m}, dau = 152*m, phai = x0 + 72*m;
+  Object.assign(bong, {x:b.x, y:y0 + 3, h:b.h, xoay:0, z:null}); veBanh();
+  const veB = () => { const cu = bong.x; bong.x = b.x; bong.h = b.h; veBanh(b.x - cu); };
+  const len = "sine.out", roi = "sine.in", tl = gsap.timeline({delay:.12, defaults:{ease:"sine.inOut"}});
+  tl.to(b, {x:x0 - 66*m, duration:.86, ease:"sine.out", onUpdate:veB}, .1)                                  // banh tưng tưng lăn vào
+    .to(b, {h:0, duration:.2, ease:roi}, .1).add(() => nhunBanh(.2), .3).to(b, {h:30*m, duration:.16, ease:len}, .3).to(b, {h:0, duration:.16, ease:roi}, .46).add(() => nhunBanh(.14), .62).to(b, {h:9*m, duration:.09, ease:len}, .62).to(b, {h:0, duration:.09, ease:roi}, .71)
+    .to("#meoNhun", {scaleY:.88, scaleX:1.06, duration:.18}, .7)                           // rình
+    .to("#chan", {rotation:-100, duration:.16, ease:"power2.out"}, .92).to("#meoNhun", {scaleY:1.05, scaleX:.97, duration:.2}, .92).to("#chan", {rotation:0, duration:.32}, 1.16)
+    .to(b, {x:x0 + 4*m, duration:.58, ease:"sine.in", onUpdate:veB}, 1).to(b, {h:dau + 46*m, duration:.36, ease:len}, 1).to(b, {h:dau, duration:.22, ease:roi}, 1.36)   // hất lên
+    .add(() => { nhunBanh(.2); ctx.add(() => { matMeo("Vui"); quay(1); }); }, 1.58)                         // đội đầu
+    .to("#meoNhun", {scaleY:.87, scaleX:1.07, duration:.09, ease:"power2.out"}, 1.58).to("#meoNhun", {scaleY:1, scaleX:1, duration:.45, ease:"back.out(1.4)"}, 1.67)
+    .to(b, {x:phai, duration:.62, ease:"none", onUpdate:veB}, 1.58).to(b, {h:dau + 26*m, duration:.2, ease:len}, 1.58).to(b, {h:0, duration:.42, ease:roi}, 1.78)
+    .add(() => nhunBanh(.22), 2.2).to(b, {h:16*m, duration:.13, ease:len}, 2.2).to(b, {h:0, duration:.13, ease:roi}, 2.33)
+    .to(b, {x:B.banhNha[0], duration:.9, ease:"power2.out", onUpdate:veB}, 2.2).to(bong, {y:B.banhNha[1], duration:.9, ease:"sine.out"}, 2.2);
+  // ── VÀO PHÒNG: máy quay lùi ra, phông kem tan đi, đèn bật dần
+  tl.to(cam, {...camToan(), duration:2.1, onUpdate:apCam}, 2.35)
+    .to("#phong", {autoAlpha:0, duration:1}, 2.35).to("#truoc", {opacity:1, duration:1}, 2.6).to("#vien", {opacity:1, duration:1.4}, 2.4).to("#tatDen, #nhac", {autoAlpha:1, duration:.8}, 3.4)
+    .add(() => ctx.add(() => denBan(true, .8)), 2.75)
+    .to(".bong", {opacity:1, duration:.45, stagger:.04}, 2.9).to("#sDay", {opacity:1, duration:1.1}, 2.9)
+    .add(() => ctx.add(muaRoi), 2.6).to(".mua, #vetMua", {opacity:1, duration:.8}, 2.6)
+    .add(() => ctx.add(khoiTra), 3.6)
+    .add(() => ctx.add(nenSong), 4.1)
+    .add(() => { boBanh(); thoiNhin(); matMeo("Nham"); doiTuThe("Ngu"); }, 3.75)                            // chơi xong, cuộn tròn ngủ
+    .add(() => ctx.add(sanSangRoi), 4.5);
+}
+function batDau() { ctx?.revert(); sapXep(); ctx = gsap.context(moDau); document.documentElement.classList.remove("cho"); }
+
+/* ══════════════ I. PARALLAX: ba lớp dịch khác nhau theo chuột / độ nghiêng máy ══════════════ */
+let px = [];
+let lucNhin = -9e9;                                     // không ai rê tay hay nghiêng máy thì góc nhìn tự trôi, như đang ngồi thở trong phòng
+const troi = (t, ms, khung) => { if (sanSang && px.length && !(khung % 6) && performance.now() - lucNhin > 2500) nghieng(Math.sin(t*.36)*.7, Math.sin(t*.23)*.45); };
+function nghieng(nx, ny) { px.forEach(([qx, qy, k]) => { qx(-nx*k); qy(-ny*k*.6); }); }        // nx, ny từ -1 đến 1
+
+if (window.gsap) {
+  gsap.ticker.fps(60); gsap.ticker.add(buocBanh); gsap.ticker.add(theoBanh); gsap.ticker.add(troi); gsap.ticker.add(theoSang); gsap.ticker.add(nhipNen);
+  const em = {duration:.35, ease:"sine.out"};
+  nhinX = gsap.quickTo("#dauNhin", "rotation", em); nhinY = gsap.quickTo("#dauNhin", "y", em); matX = gsap.quickTo("#dau .mMo", "x", em); matY = gsap.quickTo("#dau .mMo", "y", em);
+  gsap.matchMedia().add({dong:"(prefers-reduced-motion: no-preference)", it:"(prefers-reduced-motion: reduce)"}, c => {
+    itDong = c.conditions.it;
+    px = itDong ? [] : [["#xaTroi", -9], ["#xaPho", -6.5], ["#ganPho", -4], ["#nen", 4], ["#giua", 9], ["#truoc", 30]].map(([el, k]) => [gsap.quickTo(el, "x", {duration:1.2, ease:"power2.out"}), gsap.quickTo(el, "y", {duration:1.2, ease:"power2.out"}), k]);
+    batDau();
+  });
+  addEventListener("pointermove", e => { lucNhin = performance.now(); nghieng(e.clientX/VW()*2 - 1, e.clientY/VH()*2 - 1); }, {passive:true});
+  addEventListener("deviceorientation", e => { if (e.gamma != null) lucNhin = performance.now(), nghieng(kep(e.gamma/25, -1, 1), kep((e.beta - 45)/30, -1, 1)); });
+  $("#thuNho").onclick = () => { ctx.add(dongThiep); $("#moThiep").focus({preventScroll:true}); };
+  $("#moThiep").onclick = () => { ctx.add(() => moThiep(false)); $("#thuNho").focus({preventScroll:true}); };
+  $("#xemLai").onclick = batDau;
+  // xoay máy: sắp lại phòng; đổi cỡ nhẹ (thanh địa chỉ ẩn hiện): chỉ chỉnh máy quay
+  let hen; addEventListener("resize", () => { clearTimeout(hen); hen = setTimeout(() => {
+    if ((VW() >= VH() ? BO_CUC.ngang : BO_CUC.doc) !== B) batDau();
+    else if (sanSang) ctx.add(() => quayToi(thiepMo ? camThiep() : camToan(), .5));
+  }, 180); });
+} else {                                              // không tải được GSAP: vẫn có căn phòng và lời chúc
+  document.documentElement.classList.remove("cho");
+  $("#banh").style.transform = `translate(${B.banhNha[0]}px,${B.banhNha[1]}px)`;
+  $("#thiep").style.visibility = "visible"; $("#thuNho").style.display = $("#xemLai").style.display = "none";
+  Object.assign(cam, camThiep()); apCam();
+}
+
+/* ══════════════ K. ÂM THANH (mặc định TẮT): tiếng mưa nhẹ + hợp âm êm, tạo bằng Web Audio ══════════════ */
+const nhac = {ac:null, i:0, den:0, bo:0,
+  hop:[[[174.6,220,261.6,329.6],[164.8,196,246.9,293.7],[146.8,174.6,220,261.6],[130.8,196,246.9,329.6]], [[146.8,220,261.6,349.2],[130.8,196,246.9,329.6],[116.5,174.6,220,293.7],[130.8,196,233.1,329.6]]],
+  not(f, t, dai, to, kieu) { const o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = kieu; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + (kieu === "sine" ? .04 : 1.8)); g.gain.exponentialRampToValueAtTime(.0001, t + dai); o.connect(g).connect(this.loc); o.start(t); o.stop(t + dai + .1); },
+  xep() { if (this.ac.state !== "running") return; while (this.den < this.ac.currentTime + 3) { const h = this.hop[this.bo][this.i++ % 4], t = this.den; h.forEach(f => this.not(f, t, 7, .032, "triangle")); [0, 1.5, 2.25, 3.75].forEach((d, k) => this.not(h[(this.i + k*3) % 4]*2, t + d, 2.4, .045, "sine")); this.den = t + 5.6; } },
+  bat() {
+    if (!this.ac) {
+      const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)();
+      this.loc = ac.createBiquadFilter(); this.loc.type = "lowpass"; this.loc.frequency.value = 950; this.ra = ac.createGain(); this.ra.gain.value = 0; this.ra.connect(ac.destination); this.loc.connect(this.ra);
+      const b = ac.createBuffer(1, ac.sampleRate*4, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l*.96 + (Math.random()*2 - 1)*.04; d[i] = l*3; }
+      const n = ac.createBufferSource(), hp = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = b; n.loop = true; hp.type = "highpass"; hp.frequency.value = 350; g.gain.value = .11; n.connect(hp).connect(g).connect(this.ra); n.start();
+      this.den = ac.currentTime + .1;
+    }
+    this.ac.resume(); this.ra.gain.setTargetAtTime(1, this.ac.currentTime, 1.1); this.xep();       // to dần, không giật mình
+    clearInterval(this.hen); this.hen = setInterval(() => this.xep(), 1000);
+  },
+  tat() { clearInterval(this.hen); this.ac?.suspend(); },
+  dang() { return this.ac?.state === "running" && $("#nhac").getAttribute("aria-pressed") === "true"; },
+  doi() { this.bo ^= 1; }                              // chạm radio: đổi vòng hợp âm
+};
+$("#tatDen").onclick = () => { if (sanSang) { tatGoiY(); CHAM.den(); } };
+const nutNhac = $("#nhac"), batNhac = b => { nutNhac.setAttribute("aria-pressed", b); try { b ? nhac.bat() : nhac.tat(); } catch { /* máy không có âm thanh */ } };
+nutNhac.onclick = () => batNhac(nutNhac.getAttribute("aria-pressed") !== "true" || !nhac.dang());
+// Trình duyệt không cho tự phát tiếng: thử ngay lúc mở, không được thì vang lên từ cú chạm đầu tiên
+if (CONFIG.nhac) batNhac(true); else nutNhac.setAttribute("aria-pressed", false);
+["pointerup", "touchend", "click", "keydown"].forEach(k => addEventListener(k, e => { if (nutNhac.getAttribute("aria-pressed") === "true" && !nhac.dang() && !e.target.closest?.("#nhac")) batNhac(true); }, true));
+document.addEventListener("visibilitychange", () => { if ($("#nhac").getAttribute("aria-pressed") === "true") document.hidden ? nhac.tat() : nhac.bat(); });
+</script>
+</body>
+</html>
