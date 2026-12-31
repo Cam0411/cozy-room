@@ -242,6 +242,10 @@ div.toiDem,svg.toiDem{will-change:transform,opacity}
 #xemLai{min-height:44px;padding:0 12px;border:0;background:none;color:#F0D6AE;font:14px var(--phu);text-decoration:underline;text-decoration-color:#CDA97E;text-underline-offset:4px;cursor:pointer}
 #thuNho{position:static;display:inline-grid;vertical-align:middle;background:none;border:0;box-shadow:none;color:#F0D6AE}
 @media (prefers-reduced-motion:reduce){.nut,#boQua{transition:none}}
+/* máy thấp: dòng mời nghe nhạc hạ xuống; cầm ngang: gợi ý lên góc trên, không che mèo */
+@media (max-height:600px){#moiNhac{bottom:calc(8px + env(safe-area-inset-bottom))}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#goiY,#goiY.cao{top:calc(12px + env(safe-area-inset-top));bottom:auto;left:calc(12px + env(safe-area-inset-left));translate:0 0;max-width:calc(100vw - 150px)}}
+#thiep.san button{pointer-events:none}
 </style>
 </head>
 <body>
@@ -665,7 +669,7 @@ $$(".dong").filter(v => v.querySelector(":scope > [data-vat]")).forEach(v => { [
 const khung = (v, x, y, w, h) => { v.setAttribute("viewBox", `${x} ${y} ${w} ${h}`); v.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden`; };
 function catGon() {                                   // cắt mọi lớp về đúng phần nhìn thấy (+ lề cho góc nhìn trôi)
   const s = camToan().s, le = 40, w = Math.ceil(VW()/s) + le*2, cao = Math.ceil(VH()/s) + le*2, x0 = Math.round(B.W/2 - w/2), y0 = Math.round(B.H/2 - cao/2), h = cao + 90;        // +90 phía dưới: lúc mở đầu máy quay cận, thấy thấp hơn
-  const p = $("#phong"); p.vung = [x0, y0, w, h]; p.width = Math.ceil(w/3); p.height = Math.ceil(h/3); p.style.left = x0 + "px"; p.style.top = y0 + "px"; p.style.width = w + "px"; p.style.height = h + "px";
+  const p = $("#phong"); p.vung = [x0, y0, w, h]; p.width = Math.ceil(w/3); p.height = Math.ceil((h + 150)/3); p.style.left = x0 + "px"; p.style.top = y0 + "px"; p.style.width = w + "px"; p.style.height = h + 150 + "px";       // màn tối dài hơn phòng một đoạn: thanh địa chỉ co lại vẫn phủ kín
   [$("#nen>svg"), $("#giua>svg"), $("#toiPhong")].forEach(v => khung(v, x0, y0, w, h));
   $$(".rieng").forEach(v => {
     const g = v.firstElementChild, [x, y, k] = B.vat[g.dataset.vat], b = g.getBBox(), d = 30*k, tren = g.dataset.vat === "tu" ? 70*k : d;
@@ -1151,7 +1155,7 @@ $$("#phim button").forEach(b => b.onclick = () => { if (sanSang) { tatGoiY(); CH
 const quayToi = (dich, giay, ease = "sine.inOut") => gsap.to(cam, {...dich, duration:itDong ? .01 : giay, ease, onUpdate:apCam, overwrite:true});
 let tlChu;
 function moThiep(lanDau) {                            // lời chúc hiện từng chữ giữa căn phòng, như ánh đèn viết ra
-  thiepMo = true; tatGoiY(); tlChu?.kill();
+  thiepMo = true; tatGoiY(); tlChu?.kill(); $("#thiep").classList.remove("san"); $("#thiep").inert = false;
   gsap.to("#moThiep", {autoAlpha:0, duration:.3, overwrite:true});
   const v = $("#thiep"); v.classList.remove("hien");
   if (itDong) { gsap.set(v, {autoAlpha:1}); return; }
@@ -1342,7 +1346,7 @@ function nhipNhac() {
 /* ══════════════ PHÁO HOA LỚN MỞ ĐẦU: nở trên cả màn tối, tua vàng rủ xuống như liễu, hắt sáng ấm lên số len và mèo ══════════════
    Mỗi chùm dùng chung một đồng hồ, các tia cùng tuổi được gom vào một nét vẽ, nên hàng trăm tia mà chỉ vài chục lệnh vẽ */
 const PHACH = 60/BAI[0].bpm;                             // một phách nhạc, tính bằng giây
-const phaoTo = {cham:16, ds:[], chay:false, quang:null, t:0};
+const phaoTo = {cham:16, gop:0, le:0, ds:[], chay:false, quang:null, t:0};
 const MAU_TO = [["#FFD788", "#FFB257", "#FFF3CF"], ["#FFC46E", "#FF9A62", "#FFE9BE"], ["#FFE2A0", "#FFA878", "#FFF6DD"]];
 const TIM = Array.from({length:66}, (_, i) => { const a = i/66*6.2832; return [Math.sin(a)**3*16/17, -(13*Math.cos(a) - 5*Math.cos(2*a) - 2*Math.cos(3*a) - Math.cos(4*a))/17]; });
 function dungPhaoTo() {                                  // khung vẽ phủ vừa màn hình ở cảnh cận mở đầu; độ nét chặn trên để điện thoại vẫn mượt
@@ -1362,12 +1366,12 @@ function banPhaoTo({x = 0, y = 0, kieu = "lieu", to = 1, mau = 0, n = 84}) {    
   if (kieu === "tim") TIM.forEach(([a, b], i) => { nhom[i % 2 ? 0 : 2].push([a*R, b*R, Math.random()*6]); if (i % 2) nhom[1].push([a*R*.62, b*R*.62, Math.random()*6]); });
   else for (let i = 0; i < n; i++) { const a = i*2.39996, k = Math.sqrt((i + .5)/n)*(.9 + Math.random()*.16); nhom[i % 3].push([Math.cos(a)*R*k, Math.sin(a)*R*k - R*.12, Math.random()*6]); }
   phaoTo.ds.push({X, Y, R, nhom, mau:MAU_TO[mau], tim:kieu === "tim", t:-.5, y0:len.y0 + 30, song:kieu === "tim" ? 3.1 : 3.3, no:false});
-  if (!phaoTo.chay) { phaoTo.chay = true; gsap.ticker.add(vePhaoTo); }
+  if (!phaoTo.chay) { phaoTo.chay = true; phaoTo.gop = 0; gsap.ticker.add(vePhaoTo); }
 }
 function vePhaoTo(_, ms) {
-  const c = $("#phaoLon"), t = c.getContext("2d"), dt = Math.min(ms, 50)/1000*gsap.globalTimeline.timeScale(), net = phaoTo.co/150;
+  phaoTo.cham += (Math.min(ms, 80) - phaoTo.cham)*.12; phaoTo.gop += ms; if (phaoTo.cham > 21 && (phaoTo.le ^= 1)) return; ms = phaoTo.gop; phaoTo.gop = 0;
+  const c = $("#phaoLon"), t = c.getContext("2d"), dt = Math.min(ms, 90)/1000*gsap.globalTimeline.timeScale(), net = phaoTo.co/150;
   t.setTransform(1, 0, 0, 1, 0, 0); t.globalAlpha = 1; t.clearRect(0, 0, c.width, c.height); t.setTransform(c.q, 0, 0, c.q, -c.vung[0]*c.q, -c.vung[1]*c.q); t.globalCompositeOperation = "lighter"; t.lineCap = "round";
-  phaoTo.cham += (Math.min(ms, 80) - phaoTo.cham)*.12;
   phaoTo.ds = phaoTo.ds.filter(p => {
     p.t += dt; const s = p.t; if (s > p.song) return false;
     if (s < 0) {                                         // vệt lửa vút lên
@@ -1521,7 +1525,10 @@ function nhipLen() {                                   // chạy theo introTL: s
 
 /* ── Hàm khởi động căn phòng: introTL chạy xong (hoặc bấm bỏ qua) thì gọi ── */
 function khoiDongPhong() {
-  daChuc = true; hen(itDong ? .1 : .5, () => moThiep(false)); gsap.to("#loiMo", {autoAlpha:0, duration:.3, overwrite:true, onComplete:() => $("#loiMo").classList.remove("hien")});       // vào phòng là lời chúc hiện sẵn, không đợi chạm mèo
+  daChuc = true; const v = vaoLai; vaoLai = null; if (doiCo) hen(1.8, chinhCo);
+  if (v && !v.mo) gsap.to("#moThiep", {autoAlpha:1, duration:.6, delay:.6}); else { choMo = true; hen(itDong ? .1 : .5, () => { choMo = false; moThiep(false); }); }       // xoay máy: lời chúc đang cất thì vẫn cất, đèn đang tắt thì vẫn tắt
+  if (v?.toi) { choToi = true; hen(.9, () => { choToi = false; if (denBat) CHAM.den(); }); }
+  gsap.to("#loiMo", {autoAlpha:0, duration:.3, overwrite:true, onComplete:() => $("#loiMo").classList.remove("hien")});       // vào phòng là lời chúc hiện sẵn, không đợi chạm mèo
   introTL = null; len.on = false; gsap.set("#lenSo, #soiLen, #quangSo", {autoAlpha:0}); $("#lenSo").innerHTML = $("#soiLen").innerHTML = ""; gsap.killTweensOf(".xo, .dom"); $$(".xo, .dom").forEach(e => e.remove()); /* xong việc thì trả bộ nhớ */ gsap.to("#boQua", {autoAlpha:0, duration:.3, overwrite:true});
   if (itDong) { sanSangRoi(); return; }
   batNen(); document.documentElement.classList.add("trangLen"); nenSong(); sanSangRoi();       // pháo hoa tắt thì trăng lên
@@ -1640,7 +1647,8 @@ function xemLai() {                                    // tối dần rồi ch�
   gsap.to(v, {opacity:0, duration:itDong ? .01 : .5, ease:"sine.inOut", onComplete:() => { batDau(); gsap.to(v, {opacity:1, duration:.35, clearProps:"opacity"}); }});
 }
 /* NƯỚNG NỀN: hai bức vẽ lớn (tường, đồ đạc) được chụp thành ảnh TRƯỚC khi mở màn. Lúc máy quay phóng to thu nhỏ card đồ hoạ chỉ dời ảnh, không phải vẽ lại cả trăm nét */
-let khoaNuong = "", luotDung = 0;
+let khoaNuong = "", luotDung = 0, coMan = [0, 0], doiCo = false, vaoLai = null, choToi = false, choMo = false;
+function chinhCo() { doiCo = false; coMan = [VW(), VH()]; catGon(); nuongNen(); if (sanSang) ctx.add(() => quayToi(camToan(), .5)); }
 async function nuongNen() {
   const k = [VW(), VH(), devicePixelRatio].join(); if (k === khoaNuong) return; khoaNuong = k;
   const [x0, y0, w, h] = $("#phong").vung, q = Math.min(2.2, camToan().s*Math.min(devicePixelRatio || 1, 2)*1.15), bien = getComputedStyle(document.documentElement), kho = $("#nen defs").outerHTML;
@@ -1651,11 +1659,13 @@ async function nuongNen() {
     $(id + ">.nuong")?.remove(); v.after(c); v.classList.add("daNuong");
   })).catch(() => { khoaNuong = ""; });                  // không chụp được thì cứ dùng bức vẽ gốc
 }
-async function batDau() {
-  const lan = ++luotDung; ctx?.revert(); sapXep(); catGon(); await Promise.race([nuongNen(), new Promise(r => setTimeout(r, 1600))]); if (lan !== luotDung) return;
+async function batDau(vaoLuon = false) {
+  const lan = ++luotDung; if (vaoLuon) { vaoLai = vaoLai || {mo:thiepMo || choMo, toi:choToi || !denBat}; document.documentElement.classList.add("cho"); } else { vaoLai = null; choToi = choMo = false; }
+  doiCo = false; coMan = [VW(), VH()]; ctx?.revert(); sapXep(); catGon(); await Promise.race([nuongNen(), new Promise(r => setTimeout(r, 1600))]); if (lan !== luotDung) return;
   ctx = gsap.context(moDau); document.documentElement.classList.remove("cho");
+  if (vaoLuon && introTL) { gsap.set("#loiMo", {autoAlpha:0}); boQua(); return; }
   if (introTL) {                                          // HÂM NÓNG: để card đồ hoạ nạp xong mọi lớp sau màn tối (lời chúc vẫn đang hiện) rồi mới cho len chạy
-    const tl = introTL; tl.pause(0); gsap.set("#thiep", {autoAlpha:.004}); phao.ten.length = 0; banPhao({x:0, y:-150, mau:0}); if (phao.ten[0]) phao.ten[0].t = 9; banPhaoTo({}); phaoTo.ds[0].t = .1; await emMay(); if (lan === luotDung) { tatPhao(); tatPhaoTo(); } if (!thiepMo) gsap.set("#thiep", {autoAlpha:0}); if (lan !== luotDung || introTL !== tl) return; tl.play();
+    const tl = introTL; tl.pause(0); $("#thiep").classList.add("san"); $("#thiep").inert = true; gsap.set("#thiep", {autoAlpha:.004}); phao.ten.length = 0; banPhao({x:0, y:-150, mau:0}); if (phao.ten[0]) phao.ten[0].t = 9; banPhaoTo({}); phaoTo.ds[0].t = .1; await emMay(); if (lan === luotDung) { tatPhao(); tatPhaoTo(); } if (lan !== luotDung || introTL !== tl) return; tl.play();
   }
   nhac.datLai(0); if (nhac.nguon) nhac.phat();
 }
@@ -1688,8 +1698,11 @@ if (window.gsap) {
   $("#xemLai").onclick = xemLai; $("#boQua").onclick = boQua; addEventListener("keydown", e => { if (e.key === "Escape") boQua(); });
   // xoay máy: sắp lại phòng; đổi cỡ nhẹ (thanh địa chỉ ẩn hiện): chỉ chỉnh máy quay
   let hen; addEventListener("resize", () => { clearTimeout(hen); hen = setTimeout(() => {
-    if ((VW() >= VH() ? BO_CUC.ngang : BO_CUC.doc) !== B) batDau();
-    else { catGon(); nuongNen(); if (sanSang) ctx.add(() => quayToi(camToan(), .5)); }
+    const [w, h] = coMan, W = VW(), H = VH(); if (w === W && h === H) return;                       // thanh địa chỉ ẩn hiện mà khung nhìn không đổi: để yên
+    if ((W >= H ? BO_CUC.ngang : BO_CUC.doc) !== B) batDau(sanSang || !!vaoLai);                               // xoay máy: đang ở trong phòng thì vào lại phòng luôn, không chiếu lại mở đầu
+    else if (introTL && Math.max(Math.abs(W/w - 1), Math.abs(H/h - 1)) > .16) batDau();
+    else if (introTL) doiCo = true;                                                                // đổi nhẹ giữa mở đầu: đợi vào phòng rồi mới chỉnh, màn tối không bị xoá
+    else chinhCo();
   }, 180); });
 } else {                                              // không tải được GSAP: vẫn có căn phòng và lời chúc
   document.documentElement.classList.remove("cho");
