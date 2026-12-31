@@ -4,11 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cozy room</title>
-<meta name="description" content="Một căn phòng nhỏ đêm trăng, một chú mèo và một lời chúc năm mới.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#8F7155">
 <meta property="og:title" content="Cozy room">
-<meta property="og:description" content="Mở ra, ngồi xuống, thở một hơi.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cozy room">
+<meta property="og:url" content="https://cozy-room-zeta.vercel.app/">
+<meta property="og:image" content="https://cozy-room-zeta.vercel.app/cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cozy room">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cozy room">
+<meta name="twitter:image" content="https://cozy-room-zeta.vercel.app/cover.jpg">
+<link rel="apple-touch-icon" href="icon.png">
 <script>
 /* ╔═══════════════════════════════════════════════════════════════╗
    ║  CONFIG: SỬA TÊN, LỜI CHÚC, MÀU SẮC Ở ĐÂY                      ║
@@ -42,7 +52,7 @@ const CONFIG = {
 };
 for (const [k, v] of Object.entries(CONFIG.mau)) document.documentElement.style.setProperty("--" + k, v);
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F0A880'/%3E%3Cpath d='M5 12q11-7 22 2M4 18q12-8 23 3M9 26q3-12 15-19' fill='none' stroke='%23D27F57' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icon.png">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -105,6 +115,10 @@ main{position:fixed;inset:0;height:var(--vh);overflow:hidden}
 @keyframes thoDen{50%{opacity:.45}}
 @keyframes layCay{25%{transform:rotate(1deg) skewX(.9deg)}75%{transform:rotate(-1deg) skewX(-.9deg)}}
 @keyframes batNen{from{transform:translateY(-50%)}to{transform:none}}
+/* gió đêm lùa qua cửa sổ mở: rèm dày đung đưa ít, màn voan phồng nhiều và trễ hơn một nhịp; cánh mai bay vào theo luồng trăng */
+@keyframes gioRem{0%,100%{transform:none}28%{transform:skewX(calc(var(--h)*2.2deg)) scaleY(.994)}46%{transform:skewX(calc(var(--h)*.9deg))}70%{transform:skewX(calc(var(--h)*3deg)) scaleY(.99)}88%{transform:skewX(calc(var(--h)*.5deg))}}
+@keyframes gioVoan{0%,100%{transform:skewX(calc(var(--h)*.6deg))}24%{transform:skewX(calc(var(--h)*6deg)) scaleY(.975)}42%{transform:skewX(calc(var(--h)*2.6deg)) scaleY(.992)}66%{transform:skewX(calc(var(--h)*8.5deg)) scaleY(.96)}86%{transform:skewX(calc(var(--h)*1.8deg))}}
+@keyframes canhBay{0%{translate:0 0;rotate:0deg;opacity:0}7%{opacity:.95}28%{translate:calc(var(--dx)*.18 + 26px) calc(var(--dy)*.2);rotate:150deg}52%{translate:calc(var(--dx)*.52 - 20px) calc(var(--dy)*.47);rotate:250deg}76%{translate:calc(var(--dx)*.76 + 18px) calc(var(--dy)*.77);rotate:430deg;opacity:.95}92%{opacity:.8}100%{translate:var(--dx) var(--dy);rotate:520deg;opacity:0}}
 @keyframes buiBay{0%,100%{translate:-50% -50%;opacity:0}30%{opacity:.95}50%{translate:calc(-50% + var(--bx)) calc(-50% + var(--by));opacity:.25}75%{opacity:.9}}
 @keyframes chuLen{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes hienDan{from{opacity:0}}
@@ -115,7 +129,8 @@ main{position:fixed;inset:0;height:var(--vh);overflow:hidden}
 #quangTrang{position:absolute;inset:-75%;border-radius:50%;opacity:.55;background:radial-gradient(closest-side,rgba(255,240,200,.72) 0 26%,rgba(214,200,255,.3) 48%,rgba(190,180,255,.1) 74%,transparent);will-change:transform,opacity}
 .may{position:absolute;left:0;top:23%;width:78%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(224,214,255,.42),rgba(200,190,250,.16) 60%,transparent)}.m2{top:13%;width:56%;height:6%;opacity:.8}
 .oPho{position:absolute;width:3.2%;height:2.6%;border-radius:1px;background:#FFD894;opacity:.1;will-change:opacity}
-#luongNhip{position:absolute;inset:0;opacity:.62;will-change:opacity}
+#canh i{position:absolute;width:var(--c);height:var(--c);opacity:0;border-radius:78% 12% 78% 30%;background:linear-gradient(135deg,#FFF0B8,#FFCB5C 70%,#F2AE3E);will-change:translate,rotate,opacity}.nhe #canh{display:none}
+#luongNhip{position:absolute;opacity:.72;will-change:opacity}
 .bongSang{position:absolute;width:74px;height:74px;margin:-37px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#FFFCEB 0 9%,rgba(255,226,150,.85) 17%,rgba(255,190,96,.32) 48%,transparent);will-change:transform,opacity}
 @keyframes mayTroi{from{transform:translateX(-62%)}to{transform:translateX(118%)}}
 @media (prefers-reduced-motion:no-preference){
@@ -125,6 +140,8 @@ main{position:fixed;inset:0;height:var(--vh);overflow:hidden}
 .song #khoi svg{animation:khoiBay 5.2s ease-in-out infinite}.song #khoi svg+svg{animation-delay:2.4s}
 .song #loiMeo span{animation:nhunNhe 3.4s ease-in-out infinite}
 .song .rieng.cayLay{animation:layCay 7.4s ease-in-out infinite;transform-origin:var(--goc)}.song .rieng.cayLay.c1{animation-duration:8.8s}
+.song .rieng.bay{--h:1;animation:gioRem 7.6s ease-in-out infinite;transform-origin:var(--goc)}.song .rieng.bayP{--h:-1;animation-delay:-.7s}.song .rieng.voanBay{animation:gioVoan 7.6s ease-in-out .35s infinite}.song .rieng.voanBay.bayP{animation-delay:-.4s}
+.song #canh i{animation:canhBay var(--t) linear var(--d) infinite}
 .song .may{animation:mayTroi 58s linear -20s infinite}.song .m2{animation-duration:83s;animation-delay:-50s}
 .song .bui{animation:buiBay var(--bt) ease-in-out var(--bd) infinite}
 #thiep.hien #loiChuc span{animation:chuLen 1s cubic-bezier(.2,.7,.3,1) calc(.6s + var(--i)*var(--nhip)) both}
@@ -326,12 +343,14 @@ div.toiDem,svg.toiDem{will-change:transform,opacity}
       <i class="oPho"></i><i class="oPho"></i><i class="oPho"></i><i class="oPho"></i><i class="oPho"></i><i class="oPho"></i><i class="oPho"></i><i class="oPho"></i><i class="oPho"></i></div>
     <svg class="dong">
       <g data-vat="cuaSo">
-        <g clip-path="url(#cKinh)"><path d="M-78-120L-10-214H24L-78-72ZM10-10L78-104V-84L26-10Z" fill="#fff" opacity=".05"/></g>
         <path d="M-78-214H78L71-207H-71V-17L-78-10Z" fill="#6E4A30" opacity=".55"/><path d="M78-214V-10H-78L-71-17H71V-207Z" fill="#E3BC8C" opacity=".6"/>
-        <path d="M3-207V-14M-71-109H71" stroke="#5E3D28" stroke-width="6" opacity=".4"/><path d="M0-214V-10M-78-112H78" stroke="#C08B5B" stroke-width="6"/>
+        <!-- hai cánh cửa mở ra ngoài: cạnh xa nhỏ lại theo phối cảnh -->
+        <g stroke-linejoin="round"><path d="M-75-211L-35-196V-30L-75-13Z" fill="#DCE2FF" fill-opacity=".13" stroke="#8A5E3C" stroke-width="7"/><path d="M-75-211L-35-196V-30L-75-13ZM-75-112L-35-113" fill="none" stroke="#C99766" stroke-width="4"/><path d="M-70-150L-41-178M-70-134L-41-164M-70-46L-41-78" stroke="#fff" stroke-width="2.4" opacity=".22"/>
+        <path d="M75-211L42-198V-28L75-13Z" fill="#DCE2FF" fill-opacity=".13" stroke="#7D5436" stroke-width="7"/><path d="M75-211L42-198V-28L75-13ZM75-112L42-113" fill="none" stroke="#B98656" stroke-width="4"/><path d="M70-160L48-182M70-60L48-84" stroke="#fff" stroke-width="2.4" opacity=".2"/></g>
         <path d="M-112-238H112" stroke="var(--go-dam)" stroke-width="5" stroke-linecap="round"/><circle cx="-114" cy="-238" r="5" fill="var(--go-dam)"/><circle cx="114" cy="-238" r="5" fill="var(--go-dam)"/>
         </g>
-      <g data-vat="cuaSo"><g class="rem"><path d="M-108-236H-56C-56-160-76-90-72 12Q-90 18-108 12Z" fill="url(#gRem)"/><path d="M-95-232Q-94-100-97 10M-80-232Q-80-110-86 12M-67-232Q-72-120-79 11" fill="none" stroke="#C39E6C" stroke-width="1.8" opacity=".7"/></g></g><g data-vat="cuaSo"><g class="rem"><path d="M108-236H56C56-160 76-90 72 12Q90 18 108 12Z" fill="url(#gRem)"/><path d="M95-232Q94-100 97 10M80-232Q80-110 86 12M67-232Q72-120 79 11" fill="none" stroke="#C39E6C" stroke-width="1.8" opacity=".7"/></g></g>
+      <g data-vat="cuaSo"><g class="rem voan"><path d="M-94-235H-54C-50-150-46-70-34 2Q-46 12-58 4-74 13-94 7Z" fill="#FFF6E4" opacity=".5"/><path d="M-84-232Q-82-110-78 6M-70-232Q-66-110-57 4" fill="none" stroke="#FFFDF4" stroke-width="2" opacity=".55"/></g></g><g data-vat="cuaSo"><g class="rem voan phai"><path d="M94-235H54C50-150 48-70 40 2Q50 12 62 4 78 13 94 7Z" fill="#FFF6E4" opacity=".46"/><path d="M84-232Q82-110 79 6M70-232Q67-110 61 4" fill="none" stroke="#FFFDF4" stroke-width="2" opacity=".5"/></g></g>
+      <g data-vat="cuaSo"><g class="rem"><path d="M-108-236H-56C-56-160-76-90-72 12Q-90 18-108 12Z" fill="url(#gRem)"/><path d="M-95-232Q-94-100-97 10M-80-232Q-80-110-86 12M-67-232Q-72-120-79 11" fill="none" stroke="#C39E6C" stroke-width="1.8" opacity=".7"/></g></g><g data-vat="cuaSo"><g class="rem phai"><path d="M108-236H56C56-160 76-90 72 12Q90 18 108 12Z" fill="url(#gRem)"/><path d="M95-232Q94-100 97 10M80-232Q80-110 86 12M67-232Q72-120 79 11" fill="none" stroke="#C39E6C" stroke-width="1.8" opacity=".7"/></g></g>
       <g data-vat="cuaSo">
         <rect x="-104" y="-6" width="208" height="13" rx="5" fill="#E0B07C"/><path d="M-100-4H100" stroke="#F7D9AC" stroke-width="2"/>
         <g transform="translate(58 -5) scale(.5)" class="cay" data-la="5"></g><g transform="translate(34 -5) scale(.36)" class="cay" data-la="3"></g>
@@ -426,7 +445,7 @@ div.toiDem,svg.toiDem{will-change:transform,opacity}
     <!-- mỗi thứ một lớp riêng: dây đèn nhấp nháy sẽ không bắt máy vẽ lại cả màn đêm -->
     <svg class="dong toiDem" id="toiPhong"><path id="toiHinh" fill="#1D1846" fill-rule="evenodd"/></svg>
     <!-- trăng xuyên cửa sổ: luồng sáng trong không khí + ô cửa in lên sàn -->
-    <div id="luongTrang"><svg class="dong" id="luongNhip"><defs><linearGradient id="gLuong" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F1E8F6" stop-opacity=".04"/><stop offset=".2" stop-color="#F1E8F6" stop-opacity=".24"/><stop offset=".6" stop-color="#E8DDF0" stop-opacity=".12"/><stop offset="1" stop-color="#E8DDF0" stop-opacity="0"/></linearGradient></defs><g id="luong"></g><g id="oSan"></g></svg></div>
+    <div id="luongTrang"><svg class="dong" id="luongNhip"><defs><linearGradient id="gLuong" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F3F1FF" stop-opacity=".16"/><stop offset=".2" stop-color="#EEF0FF" stop-opacity=".4"/><stop offset=".6" stop-color="#E6E8FF" stop-opacity=".25"/><stop offset="1" stop-color="#E6E8FF" stop-opacity=".07"/></linearGradient></defs><g id="luong"></g><g id="oSan"></g></svg></div>
     <svg class="dong"><g data-vat="dayDen" id="dayDen"></g></svg>
     <!-- lửa: mỗi ngọn một lớp nhỏ, card đồ hoạ tự chạy -->
     <div id="lua"><i class="hoi"></i><i id="loa"></i><div id="ngon"><svg viewBox="-20 -50 40 50"><path d="M0-49C5-35 18-26 16-11 15-3 8 0 0 0S-16-3-16-12C-17-24-4-31 0-49Z" fill="#F0803C"/></svg><svg viewBox="-20 -50 40 50"><path d="M3-46C4-32 15-24 14-11 13-3 7 0 0 0S-14-4-13-13C-12-23-1-28 3-46Z" fill="#FFAE4E"/></svg><svg viewBox="-20 -50 40 50"><path d="M-1-44C2-30 11-22 10-10 9-3 5 0 0 0S-10-3-10-10C-10-20-3-26-1-44Z" fill="#FFE39A"/></svg></div><i class="nen"></i><i class="nen n2"></i><b></b><b></b><b></b><div id="not"><span>♪</span><span>♫</span><span>♪</span></div></div>
@@ -439,6 +458,7 @@ div.toiDem,svg.toiDem{will-change:transform,opacity}
     <div class="sang sDen" id="sDen"></div>
     <!-- ánh pháo hoa hắt xuống sàn -->
     <div class="sang sPhao" id="sPhaoSan"></div>
+    <div id="canh"><i></i><i></i><i></i><i></i></div>
     <div id="bui"></div>
 
     <div class="nv" id="buom" aria-hidden="true"><svg viewBox="-20 -20 40 40"><g id="buomNhun"><g id="canhT"><path d="M0-1C-5-15-18-14-16-4-15 2-6 3 0 1-7 3-12 8-8 12-4 14 0 7 0 2Z" fill="#F0B48C" stroke="#9A6440" stroke-width="1"/><circle cx="-10.5" cy="-6" r="2.2" fill="#FFF3DC"/></g><g id="canhP"><path d="M0-1C5-15 18-14 16-4 15 2 6 3 0 1 7 3 12 8 8 12 4 14 0 7 0 2Z" fill="#F6C9A4" stroke="#9A6440" stroke-width="1"/><circle cx="10.5" cy="-6" r="2.2" fill="#FFF3DC"/></g><path d="M0-6V8M0-6L-3-11M0-6L3-11" fill="none" stroke="#80522E" stroke-width="1.7" stroke-linecap="round"/></g></svg></div>
@@ -525,12 +545,12 @@ const BO_CUC = {
     vat:{ cuaSo:[200,322,1.06], dayDen:[200,58,1.1], ke:[388,306,.8], poster:[36,130,1], anh:[34,246,.86], note:[376,392,.8], cayTreo:[368,-44,.86],
           tu:[200,556,1.14], ban:[366,590,.96], ghe:[334,626,.9], cayLon:[8,602,1], cayLon2:[470,620,1], dem:[66,640,.94], tham:[200,698,1.74], sachTruoc:[4,836,.95], cayTruoc:[412,876,1.05], laRu:[-22,-14,.6] },
     san:[84,662,322,736], tham:[200,706], banhNha:[302,716], dem:[66,588], demSan:[112,660], tuDinh:[176,441], tuSan:[200,662], beCua:[200,316],
-    sDen:[298,424,400], sTham:[200,676,460], sDay:[200,100,480], trangSan:[200,700,1.25], oTrang:[141,650,118,74,0] },
+    sDen:[298,424,400], sTham:[200,676,460], sDay:[200,100,480], trangSan:[200,700,1.25], oTrang:[62,664,176,86,-34] },
   ngang: { W:1200, H:750, chanTuong:512, tran:14, tu:[610,300], goc:[52,1190], meo:.82, banh:.86,
     vat:{ cuaSo:[560,318,1.2], dayDen:[560,34,1.75], ke:[905,232,1.25], poster:[330,170,1.7], anh:[1130,250,1.35], note:[1002,296,1.05], cayTreo:[205,-20,1.45],
           tu:[592,545,1.3], ban:[905,570,1.28], ghe:[880,612,1.15], cayLon:[150,600,1.6], cayLon2:[1130,600,1.4], dem:[330,614,1.45], tham:[600,664,2.9], sachTruoc:[80,790,1.7], cayTruoc:[1130,812,1.9], laRu:[-10,-40,1.15] },
     san:[350,636,860,712], tham:[600,680], banhNha:[752,690], dem:[330,533], demSan:[430,640], tuDinh:[556,414], tuSan:[620,640], beCua:[540,313],
-    sDen:[822,350,700], sTham:[600,640,860], sDay:[560,80,900], trangSan:[600,664,2.1], oTrang:[470,622,250,92,70] }
+    sDen:[822,350,700], sTham:[600,640,860], sDay:[560,80,900], trangSan:[600,664,2.1], oTrang:[395,618,270,96,-62] }
 };
 let B, cam = {s:1, x:200, y:400, sx:0, sy:0};
 let rongMan = innerWidth; addEventListener("resize", () => rongMan = innerWidth);          // nhớ sẵn: đọc lại mỗi khung hình sẽ làm máy khựng
@@ -579,15 +599,17 @@ function sapXep() {
   $("#quangMeo").style.width = 330*B.meo + "px"; $("#quangMeo").style.height = 250*B.meo + "px";
   const L = $("#luong"), O = $("#oSan"), [sx, sy, sw, sh, sk] = B.oTrang; L.innerHTML = O.innerHTML = "";          // ô trăng trên sàn: [x, y, rộng, sâu, nghiêng]
   const gl = $("#gLuong"); [["x1", cx], ["y1", cy - 4*cs], ["x2", sx + sw/2], ["y2", sy + sh]].forEach(([k, v]) => gl.setAttribute(k, v));
-  [[-70, 0], [6, 1]].forEach(([a, c]) => { const w = sw/2, x = sx + c*w; ve(L, "path", {d:`M${cx + a*cs} ${cy + 6*cs}h${64*cs}L${x + w - 5 + sk} ${sy + sh}H${x + sk}Z`, fill:"url(#gLuong)"});
-    [0, 1].forEach(n => { const t0 = n*.53, t1 = t0 + .47, X = t => x + sk*t; ve(O, "path", {d:`M${X(t0) + 3} ${sy + sh*t0}H${X(t0) + w - 5}L${X(t1) + w - 5} ${sy + sh*t1}H${X(t1) + 3}Z`, fill:"#FBF1E4", opacity:.36 - n*.06}); }); });
-  $("#toiHinh").setAttribute("d", `M-900-600H2100V1500H-900ZM${cx-88*cs} ${cy-224*cs}H${cx+88*cs}V${cy-4*cs}H${cx-88*cs}Z`);
+  for (let i = 0; i < 8; i++) { const v = i/7, a = (62 - v*30)*cs, r = v*sw*.2, t = v*sh*.2, y1 = cy - (30 - v*14)*cs, X = q => sx + sk*q;
+    ve(L, "path", {d:`M${cx - a} ${y1}H${cx + a}L${X(.5) + sw - r} ${sy + sh*.5}Q${X(1) + sw - r} ${sy + sh - t} ${X(1) + sw*.8 - r} ${sy + sh - t}H${X(1) + sw*.2 + r}Q${X(1) + r} ${sy + sh - t} ${X(.5) + r} ${sy + sh*.5}Z`, fill:"url(#gLuong)", opacity:.31});
+    ve(O, "path", {d:`M${X(0) + r + 10} ${sy + t}H${X(0) + sw - r - 10}Q${X(0) + sw - r} ${sy + t} ${X(.1) + sw - r} ${sy + t + sh*.1}L${X(.9) + sw - r} ${sy + sh*.9 - t}Q${X(1) + sw - r} ${sy + sh - t} ${X(1) + sw - r - 12} ${sy + sh - t}H${X(1) + r + 12}Q${X(1) + r} ${sy + sh - t} ${X(.9) + r} ${sy + sh*.9 - t}L${X(.1) + r} ${sy + t + sh*.1}Q${X(0) + r} ${sy + t} ${X(0) + r + 10} ${sy + t}Z`, fill:"#F6F3FF", opacity:.07}); }
+  $("#toiHinh").setAttribute("d", `M-900-600H2100V1500H-900ZM${cx-57*cs} ${cy-212*cs}H${cx+57*cs}Q${cx+60*cs} ${cy-100*cs} ${cx+74*cs} ${cy-8*cs}H${cx-74*cs}Q${cx-60*cs} ${cy-100*cs} ${cx-57*cs} ${cy-212*cs}Z`);
   const [bx, by, bs] = B.vat.ban, tron = (id, x, y, d, c = d) => $(id).style.cssText = `left:${x}px;top:${y}px;width:${d}px;height:${c}px;opacity:0`;
   tron("#sMay", bx + 6*bs, by - 172*bs, 230*bs); tron("#sDem", B.vat.dayDen[0], B.vat.dayDen[1] + 20, B.sDay[2]*1.15, B.sDay[2]*.62);
   $("#kinh").style.cssText = `left:${cx-78*cs}px;top:${cy-214*cs}px;width:${156*cs}px;height:${204*cs}px`;
   const [sx1, sy1, sw1, sh1, sk1] = B.oTrang, hatSang = (id, x, y, w, c) => $(id).style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${c}px;opacity:0`;
   hatSang("#sPhaoTuong", cx, cy - 122*cs, 460*cs, 430*cs); hatSang("#sPhaoSan", sx1 + sw1/2 + sk1/2, sy1 + sh1/2, sw1*3, sh1*3.2);
   const [lx, ly, ls] = B.vat.tu; $("#lua").style.cssText = `left:${lx}px;top:${ly - 7*ls}px;transform:scale(${ls})`; $("#sLua").style.cssText = `left:${lx}px;top:${ly + 8*ls}px;width:${430*ls}px;height:${270*ls}px`;
+  $$("#canh i").forEach((e, i) => { const x = cx + (i*17 - 26)*cs, y = cy - (150 - i*24)*cs; e.style.left = x + "px"; e.style.top = y + "px"; [["--dx", sx + sw*(.1 + i*.27) + sk - x + "px"], ["--dy", sy + sh*(.35 + i % 3*.28) - y + "px"], ["--c", (5 + i % 3*1.2)*cs + "px"], ["--t", 13 + i*2.3 + "s"], ["--d", .8 + i*3.1 + "s"]].forEach(([k, v]) => e.style.setProperty(k, v)); });      // cánh mai: từ cửa sổ rơi xuống ô trăng trên sàn
   const [kx, ky, ks] = B.vat.ban; $("#khoi").style.cssText = `left:${kx + 60*ks}px;top:${ky - 175*ks}px;transform:scale(${ks})`;
   $$(".oPho").forEach((e, i) => { e.style.left = 8 + i*37 % 84 + "%"; e.style.top = 62 + i*23 % 29 + "%"; });
   const cp = $("#phao"); cp.q = Math.min(2.8, cs*camToan().s*Math.min(devicePixelRatio || 1, 3)*1.2); cp.width = Math.round(156*cp.q); cp.height = Math.round(204*cp.q);
@@ -603,8 +625,8 @@ $$(".dau").forEach(e => e.innerHTML = `
   <path d="M0-41v11M-11-40l2 8M11-40l-2 8" stroke="var(--van)" stroke-width="5" stroke-linecap="round"/>
   <path class="vanSau" opacity="0" d="M0-22v18M-14-26l2 10M14-26l-2 10" stroke="var(--van)" stroke-width="5.5" stroke-linecap="round"/>
   <g class="truocMat"><ellipse cx="0" cy="24" rx="21" ry="14" fill="#FFF8E8"/><g fill="#F29F7C" opacity=".55"><ellipse cx="-41" cy="22" rx="10.5" ry="6.5"/><ellipse cx="41" cy="22" rx="10.5" ry="6.5"/></g>
-  <path class="mNham" d="M-36 7q9 8.5 18 0M18 7q9 8.5 18 0" fill="none" stroke="#4A3020" stroke-width="2.7" stroke-linecap="round" opacity="0"/>
-  <path class="mVui" d="M-36 11q9-11 18 0M18 11q9-11 18 0" fill="none" stroke="#4A3020" stroke-width="2.9" stroke-linecap="round" opacity="0"/>
+  <path class="mNham" d="M-36 7q9 8.5 18 0M18 7q9 8.5 18 0" fill="none" stroke="#4A3020" stroke-width="2.7" stroke-linecap="round" style="display:none"/>
+  <path class="mVui" d="M-36 11q9-11 18 0M18 11q9-11 18 0" fill="none" stroke="#4A3020" stroke-width="2.9" stroke-linecap="round" style="display:none"/>
   <g class="mMo"><g fill="#3F281B"><ellipse cx="-27" cy="7" rx="10.5" ry="12"/><ellipse cx="27" cy="7" rx="10.5" ry="12"/></g><g fill="#B57640" opacity=".6"><ellipse cx="-27" cy="13" rx="6.5" ry="4.5"/><ellipse cx="27" cy="13" rx="6.5" ry="4.5"/></g>
     <g fill="#FFFBF0"><circle cx="-30.5" cy="2.5" r="4"/><circle cx="23.5" cy="2.5" r="4"/><circle cx="-22.5" cy="11.5" r="1.9"/><circle cx="31.5" cy="11.5" r="1.9"/></g></g>
   <g class="ngap" transform="scale(0)"><ellipse cx="0" cy="30" rx="8.5" ry="9.5" fill="#9C5540"/><ellipse cx="0" cy="35" rx="5.5" ry="4" fill="#EBA287"/></g>
@@ -667,12 +689,13 @@ CONFIG.loiChuc.replaceAll("{ten}", CONFIG.ten).split(" ").forEach((t, i) => { co
   const g = $("#dayDen"), goc = g.ownerSVGElement, b = $$(".bong");
   [0, 1, 2].forEach(k => { const n = ve(goc, "g", {"data-vat":"dayDen", class:"nhomDen"}); b.filter((_, i) => i*2 % 3 === k).forEach(e => n.append(e)); });
 }
-$$(".dong").filter(v => v.querySelector(":scope > [data-vat]")).forEach(v => { [...v.children].forEach(g => { const n = document.createElementNS(NS, "svg"); const k = g.dataset.vat, nh = $$(".nhomDen").indexOf(g); n.setAttribute("class", "dong rieng" + (/^cay/.test(k) ? " cayLay" + (k === "cayLon" ? "" : " c1") : nh >= 0 ? ` den d${nh}` : "")); v.before(n); n.append(g); }); v.remove(); });
+$$(".dong").filter(v => v.querySelector(":scope > [data-vat]")).forEach(v => { [...v.children].forEach(g => { const n = document.createElementNS(NS, "svg"); const k = g.dataset.vat, nh = $$(".nhomDen").indexOf(g); n.setAttribute("class", "dong rieng" + (/^cay/.test(k) ? " cayLay" + (k === "cayLon" ? "" : " c1") : nh >= 0 ? ` den d${nh}` : g.querySelector(".rem") ? " bay" + (g.querySelector(".voan") ? " voanBay" : "") + (g.querySelector(".phai") ? " bayP" : "") : "")); v.before(n); n.append(g); }); v.remove(); });
 const khung = (v, x, y, w, h) => { v.setAttribute("viewBox", `${x} ${y} ${w} ${h}`); v.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden`; };
 function catGon() {                                   // cắt mọi lớp về đúng phần nhìn thấy (+ lề cho góc nhìn trôi)
   const s = camToan().s, le = 40, w = Math.ceil(VW()/s) + le*2, cao = Math.ceil(VH()/s) + le*2, x0 = Math.round(B.W/2 - w/2), y0 = Math.round(B.H/2 - cao/2), h = cao + 90;        // +90 phía dưới: lúc mở đầu máy quay cận, thấy thấp hơn
   const p = $("#phong"); p.vung = [x0, y0, w, h]; p.width = Math.ceil(w/3); p.height = Math.ceil((h + 150)/3); p.style.left = x0 + "px"; p.style.top = y0 + "px"; p.style.width = w + "px"; p.style.height = h + 150 + "px";       // màn tối dài hơn phòng một đoạn: thanh địa chỉ co lại vẫn phủ kín
   [$("#nen>svg"), $("#giua>svg"), $("#toiPhong")].forEach(v => khung(v, x0, y0, w, h));
+  { const v = $("#luongNhip"), b = v.getBBox(); khung(v, Math.floor(b.x) - 4, Math.floor(b.y) - 4, Math.ceil(b.width) + 8, Math.ceil(b.height) + 8); }
   $$(".rieng").forEach(v => {
     const g = v.firstElementChild, [x, y, k] = B.vat[g.dataset.vat], b = g.getBBox(), d = 30*k, tren = g.dataset.vat === "tu" ? 70*k : d;
     const x1 = Math.max(x0, Math.floor(x + b.x*k - d)), y1 = Math.max(y0, Math.floor(y + b.y*k - tren)), x2 = Math.min(x0 + w, Math.ceil(x + (b.x + b.width)*k + d)), y2 = Math.min(y0 + h, Math.ceil(y + (b.y + b.height)*k + d));
@@ -706,7 +729,7 @@ $("#banh").style.transform = `translate(${B.tham[0] + 62*B.meo}px,${B.tham[1] + 
 /* ══════════════ B. TRẠNG THÁI ══════════════ */
 let itDong = false, sanSang = false, denBat = true, daChuc = false, thiepMo = false;
 let daGoiYSau = false, ctx = null;                                     // mọi chuyển động của một lượt xem, để dọn sạch khi xem lại
-const meo = {tuThe:"Ngoi", noi:"san", huong:1};     // noi: "san" | "dem" | "cua"
+const meo = {tuThe:"Ngoi", noi:"san", huong:1, mat:"Mo"};     // noi: "san" | "dem" | "cua"
 let introTL = null, tlMeo = null, khoa = false, lenhCho = null, henNgu = null, buoc = null;
 const G = (el, k) => gsap.getProperty(el, k);
 const kep = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -734,7 +757,7 @@ function doiTuThe(ten, giay = .5) {
   [[".chanDi", "Di", "0 -40"], ["#chanNgoi", "Ngoi", "10 -30"], ["#tayVT", "Ngu", "-40 -12"], ["#chanNgua", "Ngua", "20 -66"]].forEach(([e, t, g]) => { const vao = t === ten, d = vao ? giay : giay*.5; gsap.to(e, {scaleY:vao ? 1 : .15, svgOrigin:g, ...o, duration:d}); gsap.to(e, {autoAlpha:+vao, duration:Math.min(d, .07), delay:vao ? 0 : Math.max(0, d - .07), ease:"none", overwrite:"auto"}); });
   gsap.to(".van", {autoAlpha:i => +(["Ngoi", "Di", "Ngu", "Lung"][i] === ten), ...o});
   gsap.to("#dauVT", {x:T.dau[0]*(T.lat ? 1 : meo.huong), y:T.dau[1], scale:T.dau[2], ...o});
-  gsap.to(".truocMat", {autoAlpha:+(ten !== "Lung"), ...o}); gsap.to(".vanSau", {autoAlpha:+(ten === "Lung"), ...o}); gsap.to("#zzzVT", {autoAlpha:+(ten === "Ngu"), ...o});
+  gsap.to(".truocMat", {autoAlpha:+(ten !== "Lung"), ...o, duration:giay*.3}); gsap.to(".vanSau", {autoAlpha:+(ten === "Lung"), ...o}); gsap.to("#zzzVT", {autoAlpha:+(ten === "Ngu"), ...o});
   if (T.lat) quay(1);
 }
 const latMeo = {k:1};
@@ -745,11 +768,25 @@ function quay(h) {                                    // thân lật, đầu ch�
   gsap.to(latMeo, {k:h, duration:.36, ease:"sine.inOut", overwrite:true, onUpdate:veLat});
   gsap.to("#dauVT", {x:TU_THE[meo.tuThe].dau[0]*h, duration:.42, ease:"sine.inOut", overwrite:"auto"});
 }
-function matMeo(kieu) {                                // chớp mi: mắt tròn khép lại thành một đường rồi mới đổi, không chồng hai đôi mắt
-  if (meo.mat === kieu) return; const tu = meo.mat, mo = ".dau .mMo"; meo.mat = kieu; const d = tu === "Mo" ? .1 : 0; gsap.killTweensOf(mo, "scaleY,scaleX");
-  if (tu === "Mo") gsap.to(mo, {scaleY:.1, scaleX:1, svgOrigin:"0 8", duration:d, ease:"sine.in"});
-  if (kieu === "Mo") gsap.fromTo(mo, {scaleY:.1, scaleX:1, svgOrigin:"0 8"}, {scaleY:1, duration:.2, ease:"sine.out"});
-  ["Nham", "Mo", "Vui"].forEach(k => gsap.to(".dau .m" + k, {autoAlpha:+(k === kieu), duration:.01, delay:d, overwrite:"auto"}));
+/* MẮT: chỉ nhipMat được động vào. Mỗi khung hình viết lại từ đầu vị trí và độ mở, và luôn đúng MỘT kiểu mắt có mặt,
+   nên dù mèo đổi động tác dồn dập tới đâu mắt cũng không trôi khỏi mặt, không chồng hai đôi, không kẹt nửa chừng.
+   matMeo chỉ nói muốn mắt nào; muốn chớp thì chopMi; muốn nhìn đâu thì matX, matY */
+const KIEU_MAT = {Nham:$("#dau .mNham"), Mo:$("#dau .mMo"), Vui:$("#dau .mVui")};
+const mat = {hien:"Mo", k:1, x:0, y:0, tx:0, ty:0, lx:0, ly:0, chop:false, henChop:2.4, henLiec:1.6, cu:""};
+const matMeo = kieu => { meo.mat = kieu; }, chopMi = () => { mat.chop = true; };
+const matX = v => { mat.tx = kep(v, -4, 4); }, matY = v => { mat.ty = kep(v, -4.5, 3); };
+function hienMat(kieu) { mat.hien = kieu; for (const k in KIEU_MAT) KIEU_MAT[k].style.display = k === kieu ? "" : "none"; }
+function veMat() { const v = `translate(${mat.x.toFixed(2)} ${(mat.y + 8).toFixed(2)}) scale(1 ${mat.k.toFixed(3)}) translate(0 -8)`; if (v !== mat.cu) KIEU_MAT.Mo.setAttribute("transform", mat.cu = v); }
+function nhipMat(_, ms) {
+  const dt = Math.min(ms, 60)/1000*gsap.globalTimeline.timeScale(), doi = mat.hien !== meo.mat, R = Math.random;
+  if (mat.hien !== "Mo") { if (doi) { hienMat(meo.mat); mat.k = .08; veMat(); } return; }
+  const dong = doi || mat.chop; mat.k = dong ? Math.max(.08, mat.k - dt/.08) : Math.min(1, mat.k + dt/.14);
+  if (dong && mat.k <= .08) { mat.chop = false; if (doi) hienMat(meo.mat); }
+  if (!itDong) {                                       // có hồn: tự chớp (thỉnh thoảng chớp đôi), mắt liếc nhẹ quanh phòng khi rảnh
+    if ((mat.henChop -= dt) < 0) { mat.chop = true; mat.henChop = R() < .22 ? .32 : 2.2 + R()*3.4; }
+    if ((mat.henLiec -= dt) < 0) { const v = R() < .45; mat.lx = v ? 0 : R()*4.4 - 2.2; mat.ly = v ? 0 : R()*2.4 - 1.4; mat.henLiec = .9 + R()*2.2; }
+  }
+  const ranh = Math.abs(mat.tx) + Math.abs(mat.ty) < .6, q = 1 - Math.exp(-dt*13); mat.x += (mat.tx + (ranh ? mat.lx : 0) - mat.x)*q; mat.y += (mat.ty + (ranh ? mat.ly : 0) - mat.y)*q; veMat();
 }
 
 const coDa = a => q => q < a ? q*q/(2*a*(1 - a)) : q > 1 - a ? 1 - (1 - q)*(1 - q)/(2*a*(1 - a)) : (q - a/2)/(1 - a);        // lấy đà, đi đều, rồi chậm lại
@@ -787,7 +824,7 @@ function xuongSan(tl, p) {
   if (meo.noi === "dem") nhay(tl, p, ...B.demSan, "san");
 }
 function ngu(tl) { tl.add(() => { doiTuThe("Ngu"); matMeo("Nham"); }, "+=.15"); }
-function ngoi(tl) { tl.add(() => { doiTuThe("Ngoi"); matMeo("Mo"); }).to("#dau .mMo", {scaleY:.12, svgOrigin:"0 8", duration:.13, repeat:1, yoyo:true}, "+=.9"); }
+function ngoi(tl) { tl.add(() => { doiTuThe("Ngoi"); matMeo("Mo"); }).add(chopMi, "+=.9"); }
 function thucDay(tl) {                               // mở mắt, vươn vai, ngáp
   if (meo.tuThe !== "Ngu") return;
   tl.to("#dau .taiP", {rotation:11, svgOrigin:"33 -24", duration:.15, repeat:3, yoyo:true}).add(() => matMeo("Mo"), .4)
@@ -808,7 +845,7 @@ function lam(viec) {
     // không bật về tư thế gốc đột ngột: mọi khớp êm ái trở về trong 0,18 giây
     const ve0 = {duration:.18, ease:"sine.out", overwrite:true};
     gsap.to("#chan", {rotation:0, ...ve0}); gsap.to("#tay", {x:30, ...ve0}); gsap.to("#dau", {rotation:0, x:0, y:0, ...ve0}); gsap.to(".ngap", {scale:0, ...ve0}); gsap.to(".mieng", {opacity:1, ...ve0}); gsap.to("#ruRu", {opacity:0, ...ve0});
-    gsap.to("#meoNhun", {rotation:0, scaleX:1, scaleY:1, ...ve0}); gsap.to("#bongMeo", {opacity:1, ...ve0}); gsap.to("#tay > g", {x:0, ...ve0}); gsap.to("#meo", {scale:1, duration:.3, overwrite:"auto"}); gsap.killTweensOf(".mMo", "scaleY"); if (meo.mat === "Mo") gsap.to(".mMo", {scaleY:1, scaleX:1, duration:.18});
+    gsap.to("#meoNhun", {rotation:0, scaleX:1, scaleY:1, ...ve0}); gsap.to("#bongMeo", {opacity:1, ...ve0}); gsap.to("#tay > g", {x:0, ...ve0}); gsap.to("#meo", {scale:1, duration:.3, overwrite:"auto"});
     tlMeo = gsap.timeline({defaults:{ease:"sine.inOut"}, onComplete:() => { henNgu = gsap.delayedCall(meo.tuThe === "Ngu" ? 24 : CONFIG.choNgu, ranhRoi); }});
     viec(tlMeo, {x:G("#meo", "x"), y:G("#meo", "y")});
     if (itDong) tlMeo.progress(1);                   // giảm chuyển động: mèo có mặt ngay ở chỗ mới
@@ -859,7 +896,7 @@ const tuNgu = () => lam(Math.random() < .5 ? viecNguTham : viecDem);
    x: ngang · y: chỗ banh đứng trên sàn · h: độ cao so với sàn. Chỉ tính khi banh đang bay hoặc đang được cầm */
 const bong = {bay:false, cam:false, x:0, y:0, h:0, vx:0, vh:0, tang:0, xoay:0, vua:{}};
 const TRONG_LUC = 1150, NAY = .62;
-let nhinX, nhinY, matX, matY, datBanh, datMeo;
+let nhinX, nhinY, datBanh, datMeo;
 function boBanh() { Object.assign(bong, {bay:false, cam:false, h:0, tang:0, doi:0}); $("#banh").classList.remove("cam"); $("#banhCao").style.transform = ""; $("#bongBanh").style.opacity = 1; }
 function veBanh(dx = 0) {
   bong.xoay += dx / (25*B.banh) * 57.3;
@@ -921,7 +958,7 @@ const VA = [
   ["cuaSo", -60, -214, 120, 200, () => banPhao()], ["dayDen", -210, 0, 420, 24, () => ctx.add(nhayDen)],
   ["anh", -45, -30, 90, 90, () => ctx.add(() => gsap.fromTo("#anh > g", {y:"-=0", opacity:1}, {opacity:.6, duration:.2, yoyo:true, repeat:1, stagger:.08}))]
 ];
-const rungRem = () => $$(".rem").forEach((e, i) => { const v = e.ownerSVGElement; v.style.transformOrigin = "var(--goc)"; v.animate({transform:["none", `rotate(${i ? 2.2 : 2.6}deg)`, "rotate(-1.8deg)", "rotate(1deg)", "none"]}, {duration:2000, easing:"ease-in-out"}); });
+const rungRem = () => $$(".rem:not(.voan)").forEach((e, i) => { const v = e.ownerSVGElement; v.style.transformOrigin = "var(--goc)"; v.animate({transform:["none", `rotate(${i ? 2.2 : 2.6}deg)`, "rotate(-1.8deg)", "rotate(1deg)", "none"]}, {duration:2000, easing:"ease-in-out"}); });
 function chamDo() {
   const by = bong.y - bong.h - 25*B.banh, nay = performance.now();
   VA.forEach(([v, x, y, w, c, f], i) => {
@@ -1124,7 +1161,7 @@ function doiDen(bat) {
   denBan(bat, .8*g); giaoDien(bat);
   gsap.to("#truocDem", {autoAlpha:+!bat, duration:1.7*g, ...o}); gsap.to("#toiPhong", {autoAlpha:bat ? 0 : .6, duration:1.7*g, delay:bat ? 0 : .25*g, ...o});
   gsap.to("#vienDem", {autoAlpha:+!bat, duration:1.7*g, delay:bat ? 0 : .25*g, ...o}); gsap.to("#vien", {opacity:bat ? 1 : .35, duration:1.7*g, ...o});
-  gsap.to("#tamDiem", {opacity:bat ? 1 : .55, duration:1.7*g, ...o}); gsap.to("#luongTrang", {opacity:bat ? .6 : 1, duration:2*g, delay:bat ? 0 : .8*g, ...o}); gsap.to("#quangMeo", {opacity:bat ? 1 : .5, duration:1.7*g, ...o});
+  gsap.to("#tamDiem", {opacity:bat ? 1 : .55, duration:1.7*g, ...o}); gsap.to("#luongTrang", {opacity:bat ? 1 : .9, duration:2*g, delay:bat ? 0 : .8*g, ...o}); gsap.to("#quangMeo", {opacity:bat ? 1 : .5, duration:1.7*g, ...o});
   gsap.to("#sDem", {autoAlpha:+!bat, duration:1.8*g, delay:bat ? 0 : .7*g, ...o}); gsap.to("#sMay", {autoAlpha:+!bat, duration:1.6*g, delay:bat ? 0 : .5*g, ...o});
   gsap.to("#sTham", {opacity:bat ? 1 : .22, duration:1.5*g, overwrite:true, ease:"sine.inOut"});
   gsap.to("#buiSang, .bui", {scale:bat ? 1 : 2, duration:1.8*g, ease:"sine.inOut"});
@@ -1135,7 +1172,7 @@ function giaoDien(bat) {                              // màu nút, tờ giấy,
   document.documentElement.dataset.den = bat ? "bat" : "tat"; $("meta[name=theme-color]").content = bat ? "#8F7155" : "#1D1846";
   $("#tatDen").setAttribute("aria-pressed", !bat); $("#tatDen").setAttribute("aria-label", bat ? "Tắt đèn" : "Bật đèn");
 }
-function denNgay() { giaoDien(true); gsap.set(".toiDem, #truocDem", {autoAlpha:0}); gsap.set("#vien, #chupSang, #sDen, #sTham", {opacity:1}); gsap.set("#tamDiem, #quangMeo", {opacity:1}); gsap.set("#luongTrang", {opacity:.6}); }
+function denNgay() { giaoDien(true); gsap.set(".toiDem, #truocDem", {autoAlpha:0}); gsap.set("#vien, #chupSang, #sDen, #sTham", {opacity:1}); gsap.set("#tamDiem, #quangMeo", {opacity:1}); gsap.set("#luongTrang", {opacity:1}); }
 let kieuNot = 0;
 function doiNot() { const m = [["♪","♫","♪"],["♩","♬","♩"],["♫","♬","♪"]][++kieuNot % 3]; $$("#not span").forEach((t, i) => t.textContent = m[i]); gsap.fromTo("#not", {scale:1.35, transformOrigin:"50% 100%"}, {scale:1, duration:.8, ease:"back.out(1.4)"}); }
 
@@ -1419,7 +1456,7 @@ function datLai() {
   // tâm xoay đặt MỘT lần ở đây, các chuyển động sau không khai lại (khai lại mỗi lần là máy phải tính lại kiểu dáng)
   gsap.set(".la, #banhXoay, #banhNhun", {svgOrigin:"0 0"}); gsap.set(".bong ellipse", {transformOrigin:"50% 50%"}); gsap.set(".rem", {transformOrigin:"50% 0%"});
   datBanh = ["x", "y", "rotation"].map((k, i) => gsap.quickSetter(i < 2 ? "#banh" : "#banhXoay", k, i < 2 ? "px" : "deg")); bong.z = null; datMeo = ["x", "y"].map(k => gsap.quickSetter("#meo", k, "px"));
-  meo.mat = "Mo"; gsap.set(".dau .mMo", {scale:1, svgOrigin:"0 8"}); ["Nham", "Mo", "Vui"].forEach(k => gsap.set(".dau .m" + k, {autoAlpha:+(k === "Mo")}));
+  meo.mat = "Mo"; hienMat("Mo"); Object.assign(mat, {k:1, x:0, y:0, tx:0, ty:0, chop:false}); veMat();
   gsap.set("#meo", {x:B.tham[0] - 34*B.meo, y:B.tham[1]}); gsap.set("#banh", {x:B.tham[0] + 62*B.meo, y:B.tham[1] + 3, zIndex:Math.round(B.tham[1] + 3)}); sau();
   gsap.set(".ngap", {scale:0, svgOrigin:"0 22"}); gsap.set("#tay", {x:30}); gsap.set("#zzz .z", {opacity:0});
   tlChu?.kill(); gsap.set("#thiep, #moThiep", {autoAlpha:0}); gsap.set("#goiY", {opacity:0});
@@ -1655,10 +1692,10 @@ function nghieng(nx, ny) {                            // nx, ny từ -1 đến 1
 
 if (window.gsap) {
   if (window.DrawSVGPlugin) gsap.registerPlugin(DrawSVGPlugin);
-  gsap.ticker.add(buocBanh); gsap.ticker.add(theoBanh); gsap.ticker.add(theoSang); gsap.ticker.add(nhipNen); gsap.ticker.add(doMay); gsap.ticker.add(nhipNhac);
+  gsap.ticker.add(buocBanh); gsap.ticker.add(theoBanh); gsap.ticker.add(theoSang); gsap.ticker.add(nhipMat); gsap.ticker.add(nhipNen); gsap.ticker.add(doMay); gsap.ticker.add(nhipNhac);
   nhac.tai(0);                                            // giải nén nhạc sẵn trong lúc chuẩn bị phòng
   const em = {duration:.35, ease:"sine.out"};
-  nhinX = gsap.quickTo("#dauNhin", "rotation", em); nhinY = gsap.quickTo("#dauNhin", "y", em); matX = gsap.quickTo("#dau .mMo", "x", em); matY = gsap.quickTo("#dau .mMo", "y", em);
+  nhinX = gsap.quickTo("#dauNhin", "rotation", em); nhinY = gsap.quickTo("#dauNhin", "y", em);
   gsap.matchMedia().add({dong:"(prefers-reduced-motion: no-preference)", it:"(prefers-reduced-motion: reduce)"}, c => {
     itDong = c.conditions.it;
     px = itDong ? [] : [["#xaTroi", -9], ["#xaPho", -6.5], ["#ganPho", -4], ["#nen", 4], ["#giua", 9], ["#truoc", 30]].map(([el, k]) => [gsap.quickTo(el, "x", {duration:1.2, ease:"power2.out"}), gsap.quickTo(el, "y", {duration:1.2, ease:"power2.out"}), k]);
