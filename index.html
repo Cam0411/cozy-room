@@ -1472,7 +1472,7 @@ function datLai() {
   tatPhaoTo(); gsap.set("#phaoLon", {autoAlpha:1});
   document.documentElement.classList.remove("song", "trangLen", "vaoRoi"); $("#thiep").classList.remove("hien");
   sanSang = khoa = daChuc = daSo = thiepMo = false; lenhCho = null; henNgu?.kill(); tlMeo?.kill();
-  Object.assign(meo, {tuThe:null, noi:"san", huong:1}); latMeo.k = 1; gsap.killTweensOf(latMeo); gsap.set("#meoLat", {scaleX:1, svgOrigin:"0 0"});
+  Object.assign(meo, {tuThe:null, noi:"san", huong:1}); latMeo.k = 1; gsap.killTweensOf(latMeo); { const e = $("#meoLat"); gsap.killTweensOf(e); delete e._gsap; e.removeAttribute("transform"); e.removeAttribute("data-svg-origin"); e.style.cssText = ""; } gsap.set("#meoLat", {scaleX:1, svgOrigin:"0 0", smoothOrigin:false});
   // MỖI KHỚP CHỈ CÓ MỘT TÂM XOAY, đặt một lần ở đây. Đổi tâm giữa chừng sẽ để lại độ lệch cộng dồn, lâu dần đầu tách khỏi thân
   [["#meoNhun", "0 0"], ["#dauVT", "0 0"], ["#dauNhin", "0 34"], ["#dauNhun", "0 0"], ["#dau", "0 40"], ["#chan", "38 -42"], ["#tay", "0 0"]].forEach(([e, svgOrigin]) => { const g = $(e)._gsap; if (g) { g.xOffset = g.yOffset = 0; } gsap.set(e, {rotation:0, scale:1, x:0, y:0}); gsap.set(e, {svgOrigin, smoothOrigin:false}); }); gsap.set("#duoiSau", {svgOrigin:"-46 -30"}); doiTuThe("Ngoi", 0);
   boBanh(); denNgay(); diem.dat = false;
@@ -1498,15 +1498,31 @@ const NET_SO = {
 // [quầng xơ, lõi tối, mũi len, vệt sáng]
 const LEN_KEM = ["#F3DFBB","#A8835A","#F4E2C2","#FFFBF0"], LEN_DAO = ["#EDAE8C","#A4552F","#EDAE8C","#FFDCC6"], LEN_VANG = ["#FFCF70","#B06A1C","#F7C765","#FFF4CF"];
 const len = {on:false, so:[], P:[]}, N_SOI = 18;
+// Tự tính điểm trên nét (M, C, L tuyệt đối): hỏi trình duyệt từng điểm một thì nó phải dựng lại cả trang mỗi lần hỏi
+function netPhang(d) {
+  const P = [], D = [0]; let c = null;
+  for (const [, k, so] of d.matchAll(/([MCL])([^MCL]*)/g)) {
+    const v = so.match(/-?[\d.]+/g).map(Number);
+    if (k === "M") { c = [v[0], v[1]]; P.push(c); continue; }
+    for (let i = 0; i < v.length; i += k === "C" ? 6 : 2) {
+      const [ax, ay] = c, b = k === "C" ? v.slice(i, i + 6) : null, e = b ? [b[4], b[5]] : [v[i], v[i + 1]];
+      for (let j = 1, n = b ? 48 : 1; j <= n; j++) { const q = j/n, r = 1 - q, p = b ? [r*r*r*ax + 3*r*r*q*b[0] + 3*r*q*q*b[2] + q*q*q*e[0], r*r*r*ay + 3*r*r*q*b[1] + 3*r*q*q*b[3] + q*q*q*e[1]] : e, z = P[P.length - 1]; D.push(D[D.length - 1] + Math.hypot(p[0] - z[0], p[1] - z[1])); P.push(p); }
+      c = e;
+    }
+  }
+  const dai = D[D.length - 1];
+  return {dai, tai(l) { l = kep(l, 0, dai); let a = 0, b = D.length - 1; while (b - a > 1) { const g = (a + b) >> 1; D[g] <= l ? a = g : b = g; } const q = (l - D[a])/(D[b] - D[a] || 1); return {x:P[a][0] + (P[b][0] - P[a][0])*q, y:P[a][1] + (P[b][1] - P[a][1])*q}; }};
+}
+const khoSo = {};                                        // hình mũi đan của từng số, dựng một lần dùng lại
 function danSo(chu, x, y, co, cao, mau) {
   const H = 108*cao, hop = document.createElement("div"), v = ve(hop, "svg", {viewBox:`-22 -22 114 ${H + 44}`}), g = ve(v, "g", {fill:"none", "stroke-linecap":"round", "stroke-linejoin":"round"});
   $("#lenSo").append(hop); hop.className = "so"; hop.style.cssText = `left:${x - 22*co}px;top:${y - 22*co}px;width:${114*co}px;height:${(H + 44)*co}px`;
   const d = NET_SO[chu].replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => a + " " + (b*cao).toFixed(1)), net = (w, m, tt) => ve(g, "path", {d, stroke:m, "stroke-width":w, ...tt});
   const bong = net(23, "#0C0504", {opacity:.42, transform:"translate(3 6)"}), quang = net(29, mau[0], {opacity:.13}), loi = net(22.5, mau[1]);
   const xo = ve(g, "path", {stroke:mau[0], "stroke-width":.9, opacity:.32}), mui = ve(g, "path", {fill:mau[2]}), sang = ve(g, "path", {stroke:mau[3], "stroke-width":1.7, opacity:.85});
-  const dai = loi.getTotalLength(), n = Math.round((dai + 11)/8.6), M = [], S = [], X = [];
-  for (let i = 0; i < n; i++) {
-    const l = -5 + i/(n - 1)*(dai + 11), l1 = kep(l, 0, dai), p0 = loi.getPointAtLength(l1), a = loi.getPointAtLength(Math.max(0, l1 - 4)), b = loi.getPointAtLength(Math.min(dai, l1 + 4)), r = Math.atan2(b.y - a.y, b.x - a.x), c = Math.cos(r), k = Math.sin(r), p = {x:p0.x + (l - l1)*c, y:p0.y + (l - l1)*k};       // mũi đầu và mũi cuối nhô ra che kín đầu nét
+  const K = khoSo[d] || (khoSo[d] = {net:netPhang(d), M:[], S:[], X:[]}), {M, S, X} = K, dai = K.net.dai, n = Math.round((dai + 11)/8.6);
+  for (let i = M.length; i < n; i++) {
+    const l = -5 + i/(n - 1)*(dai + 11), l1 = kep(l, 0, dai), p0 = K.net.tai(l1), a = K.net.tai(l1 - 4), b = K.net.tai(l1 + 4), r = Math.atan2(b.y - a.y, b.x - a.x), c = Math.cos(r), k = Math.sin(r), p = {x:p0.x + (l - l1)*c, y:p0.y + (l - l1)*k};       // mũi đầu và mũi cuối nhô ra che kín đầu nét
     const q = (t, u) => (p.x + t*c - u*k).toFixed(1) + " " + (p.y + t*k + u*c).toFixed(1); let m = "", s = "", x = "";
     for (const h of [1, -1]) {
       m += `M${q(-6, .5*h)}C${q(-6.4, 6*h)} ${q(-1, 10.8*h)} ${q(5, 10.9*h)}C${q(6.2, 6*h)} ${q(1.6, 1.4*h)} ${q(-6, .5*h)}Z`; s += `M${q(-3.6, 4.4*h)}Q${q(-.9, 8*h)} ${q(3, 9*h)}`;
@@ -1516,7 +1532,7 @@ function danSo(chu, x, y, co, cao, mau) {
   }
   const o = {v:hop, k:0, dai:dai*co, net:[bong, quang, loi], 
     ve() { const c = Math.round(o.k*n); if (c === o.cu) return; o.cu = c; g.style.visibility = c ? "" : "hidden"; mui.setAttribute("d", M.slice(0, c).join("")); sang.setAttribute("d", S.slice(0, c).join("")); xo.setAttribute("d", X.slice(0, c).join("")); },
-    dau() { const p = loi.getPointAtLength(kep(o.k, 0, 1)*dai); return [x + p.x*co, y + p.y*co]; },          // chỗ đang đan / đang tuột: sợi len nối vào đây
+    dau() { const p = K.net.tai(kep(o.k, 0, 1)*dai); return [x + p.x*co, y + p.y*co]; },          // chỗ đang đan / đang tuột: sợi len nối vào đây
     dat(k) { o.k = k; o.ve(); gsap.set(o.net, window.DrawSVGPlugin ? {drawSVG:`0% ${k*100}%`} : {strokeDasharray:dai + 1, strokeDashoffset:(1 - k)*(dai + 1)}); },
     den(tl, k, duration, vt, ease = "sine.inOut") {                                                  // DrawSVGPlugin; không tải được thì dùng stroke-dashoffset
       tl.to(o, {k, duration, ease, onUpdate:o.ve}, vt).to(o.net, {...(window.DrawSVGPlugin ? {drawSVG:`0% ${k*100}%`} : {strokeDashoffset:(1 - k)*(dai + 1)}), duration, ease}, vt);
