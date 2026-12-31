@@ -1571,7 +1571,7 @@ async function batDau() {
   const lan = ++luotDung; ctx?.revert(); sapXep(); catGon(); await Promise.race([nuongNen(), new Promise(r => setTimeout(r, 1600))]); if (lan !== luotDung) return;
   ctx = gsap.context(moDau); document.documentElement.classList.remove("cho");
   if (introTL) {                                          // HÂM NÓNG: để card đồ hoạ nạp xong mọi lớp sau màn tối (lời chúc vẫn đang hiện) rồi mới cho len chạy
-    const tl = introTL; tl.pause(0); gsap.set("#thiep", {autoAlpha:.004}); await emMay(); if (!thiepMo) gsap.set("#thiep", {autoAlpha:0}); if (lan !== luotDung || introTL !== tl) return; tl.play();
+    const tl = introTL; tl.pause(0); gsap.set("#thiep", {autoAlpha:.004}); phao.ten.length = 0; banPhao({x:0, y:-150, mau:0}); if (phao.ten[0]) phao.ten[0].t = 9; await emMay(); if (lan === luotDung) tatPhao(); if (!thiepMo) gsap.set("#thiep", {autoAlpha:0}); if (lan !== luotDung || introTL !== tl) return; tl.play();
   }
   nhac.datLai(0); if (nhac.nguon) nhac.phat();
 }
