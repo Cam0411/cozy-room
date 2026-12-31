@@ -639,17 +639,17 @@ $$(".dau").forEach(e => e.innerHTML = `
 /* ── BỐN TƯ THẾ. Các đường cùng số điểm nên GSAP nắn được từ dáng này sang dáng kia ──
    than: thân · duoi/chop: đuôi và chóp đuôi · goc: gốc đuôi · dau: [x, y, tỉ lệ] · bung: [cx, cy, rx, ry] */
 const TU_THE = {
-  Ngoi:{than:"M-54 -16 C-66 -62 -36 -100 6 -98 C44 -96 60 -54 56 -16 C54 0 38 0 2 0 C-38 0 -52 0 -54 -16", duoi:"M-42 -16 C-84 -10 -100 -36 -86 -62", chop:"M-89.5 -52 Q-89 -58 -86 -62", sau:1, dau:[12,-116,1], bung:[14,-32,28,28]},
-  Di:  {than:"M-60 -44 C-62 -74 -34 -84 -4 -82 C32 -84 54 -74 54 -46 C54 -22 32 -17 -4 -17 C-38 -17 -58 -20 -60 -44", duoi:"M-52 -52 C-84 -54 -96 -78 -84 -106", chop:"M-88.5 -94 Q-87 -100 -84 -106", sau:1, dau:[43,-91,.86], bung:[0,-22,34,5]},
-  Lung:{than:"M-56 -16 C-68 -66 -36 -104 2 -104 C40 -104 70 -66 58 -16 C56 0 38 0 2 0 C-38 0 -54 0 -56 -16", duoi:"M36 -8 C72 -4 88 18 66 36", chop:"M74 29 Q71 33 66 36", sau:0, goc:"36 -8", dau:[2,-120,1], bung:[2,-32,1,1]},
-  Ngua:{than:"M-76 -12 C-98 -48 -58 -80 8 -82 C70 -82 104 -54 100 -26 C96 -2 66 0 8 0 C-38 0 -68 0 -76 -12", duoi:"M92 -20 C122 -14 138 -34 126 -58", chop:"M129.5 -46 Q129 -52 126 -58", sau:0, goc:"92 -20", dau:[-64,-44,1], bung:[22,-43,54,29], lat:1, hoBung:1},
-  Ngu: {lat:1, than:"M-78 -8 C-104 -52 -66 -114 10 -116 C76 -118 108 -72 102 -34 C98 -4 68 0 10 0 C-38 0 -70 2 -78 -8", duoi:"M88 -24 C86 2 42 4 2 -3", chop:"M22 -0.2 Q12 -1 2 -3", sau:0, goc:"88 -24", dau:[-60,-45,1], bung:[-10,-12,30,8]}
+  Ngoi:{than:"M-54 -16 C-66 -62 -36 -100 6 -98 C44 -96 60 -54 56 -16 C54 0 38 0 2 0 C-38 0 -52 0 -54 -16", duoi:"M-42 -16 C-84 -10 -100 -36 -86 -62", chop:"M-89.5 -52 Q-89 -58 -86 -62", sau:1, dau:[11,-113,.9], bung:[14,-32,28,28]},
+  Di:  {than:"M-60 -44 C-62 -74 -34 -84 -4 -82 C32 -84 54 -74 54 -46 C54 -22 32 -17 -4 -17 C-38 -17 -58 -20 -60 -44", duoi:"M-52 -52 C-84 -54 -96 -78 -84 -106", chop:"M-88.5 -94 Q-87 -100 -84 -106", sau:1, dau:[43,-88,.79], bung:[0,-22,34,5]},
+  Lung:{than:"M-56 -16 C-68 -66 -36 -104 2 -104 C40 -104 70 -66 58 -16 C56 0 38 0 2 0 C-38 0 -54 0 -56 -16", duoi:"M36 -8 C72 -4 88 18 66 36", chop:"M74 29 Q71 33 66 36", sau:0, goc:"36 -8", dau:[2,-116,.9], bung:[2,-32,1,1]},
+  Ngua:{than:"M-76 -12 C-98 -48 -58 -80 8 -82 C70 -82 104 -54 100 -26 C96 -2 66 0 8 0 C-38 0 -68 0 -76 -12", duoi:"M92 -20 C122 -14 138 -34 126 -58", chop:"M129.5 -46 Q129 -52 126 -58", sau:0, goc:"92 -20", dau:[-64,-42,.9], bung:[22,-43,54,29], lat:1, hoBung:1},
+  Ngu: {lat:1, than:"M-78 -8 C-104 -52 -66 -114 10 -116 C76 -118 108 -72 102 -34 C98 -4 68 0 10 0 C-38 0 -70 2 -78 -8", duoi:"M88 -24 C86 2 42 4 2 -3", chop:"M22 -0.2 Q12 -1 2 -3", sau:0, goc:"88 -24", dau:[-60,-43,.92], bung:[-10,-12,30,8]}
 };
 { // dáng ngồi vẽ sẵn, không đợi thư viện
   const T = TU_THE.Ngoi, dat = (q, d) => $$(q).forEach(e => e.setAttribute("d", d));
   dat("#thanP", T.than); dat("#duoiSau .dD", T.duoi); dat("#duoiSau .dC", T.chop);
   ["cx","cy","rx","ry"].forEach((k, i) => $("#bung").setAttribute(k, T.bung[i]));
-  $("#dauVT").setAttribute("transform", "translate(12 -116)");
+  $("#dauVT").setAttribute("transform", "translate(11 -113) scale(.9)");
   $$(".chanDi, #tayVT, #chanNgua, #duoiTruoc, #zzzVT, .vDi, .vLung, .vNgu").forEach(e => e.style.opacity = 0);
 }
 
@@ -756,14 +756,14 @@ function doiTuThe(ten, giay = .5) {
     const co = G(vao, "scaleX"); gsap.set(vao, {scale:1}); gsap.set(vao, {svgOrigin:T.goc || "-46 -30", smoothOrigin:false}); gsap.set(vao, {scale:co}); }
   gsap.to(ra, {scale:.05, autoAlpha:0, ...o, duration:giay*.7}); gsap.to(vao, {scale:1, autoAlpha:1, ...o});
   // chân: nhóm nào không dùng thì co lên vào trong thân
-  [[".chanDi", "Di", "0 -40"], ["#chanNgoi", "Ngoi", "10 -30"], ["#tayVT", "Ngu", "-40 -12"], ["#chanNgua", "Ngua", "20 -66"]].forEach(([e, t, g]) => { const vao = t === ten, d = vao ? giay : giay*.5; gsap.to(e, {scaleY:vao ? 1 : .15, svgOrigin:g, ...o, duration:d}); gsap.to(e, {autoAlpha:+vao, duration:Math.min(d, .07), delay:vao ? 0 : Math.max(0, d - .07), ease:"none", overwrite:"auto"}); });
+  [[".chanDi", "Di", "0 -40"], ["#chanNgoi", "Ngoi", "10 -30"], ["#tayVT", "Ngu", "-40 -12"], ["#chanNgua", "Ngua", "20 -66"]].forEach(([e, t, g]) => { const vao = t === ten, d = vao ? giay : giay*.5; gsap.to(e, {scaleY:vao ? 1 : .6, svgOrigin:g, ...o, duration:d}); gsap.to(e, {autoAlpha:+vao, duration:giay*(vao ? .5 : .3), delay:vao ? giay*.3 : 0, ease:"sine.inOut", overwrite:"auto"}); });
   gsap.to(".van", {autoAlpha:i => +(["Ngoi", "Di", "Ngu", "Lung"][i] === ten), ...o});
   gsap.to("#dauVT", {x:T.dau[0]*(T.lat ? 1 : meo.huong), y:T.dau[1], scale:T.dau[2], ...o});
   gsap.to(".truocMat", {autoAlpha:+(ten !== "Lung"), ...o, duration:giay*.3}); gsap.to(".vanSau", {autoAlpha:+(ten === "Lung"), ...o}); $("#zzzVT").classList.toggle("ngu", ten === "Ngu"); gsap.to("#zzzVT", {autoAlpha:+(ten === "Ngu"), ...o});
   if (T.lat) quay(1);
 }
 const latMeo = {k:1};
-const veLat = () => { const k = Math.abs(latMeo.k); gsap.set("#meoLat", {scaleX:(latMeo.k < 0 ? -1 : 1)*(.5 + .5*k)}); gsap.set(".duoi, .duoiT", {scale:Math.min(1, .04 + k*1.3)}); };       // đuôi thu vào thân rồi mọc ra bên kia, không nhảy bên
+const veLat = () => { const k = Math.abs(latMeo.k); gsap.set("#meoLat", {scaleX:(latMeo.k < 0 ? -1 : 1)*(.84 + .16*k)}); gsap.set(".duoi, .duoiT", {scale:Math.min(1, .04 + k*1.3)}); };       // đuôi thu vào thân rồi mọc ra bên kia, không nhảy bên
 function quay(h) {                                    // thân lật, đầu chỉ trượt sang bên kia nên không bị dẹt như tờ giấy
   if (h === meo.huong) return; meo.huong = h;
   // thân chỉ thu còn một nửa rồi đổi bên, không bao giờ mỏng dẹt như tờ giấy
@@ -829,10 +829,10 @@ function ngu(tl) { tl.add(() => { doiTuThe("Ngu"); matMeo("Nham"); }, "+=.15"); 
 function ngoi(tl) { tl.add(() => { doiTuThe("Ngoi"); matMeo("Mo"); }).add(chopMi, "+=.9"); }
 function thucDay(tl) {                               // mở mắt, vươn vai (miệng đứng yên)
   if (meo.tuThe !== "Ngu") return;
-  tl.to("#dau .taiP", {rotation:11, svgOrigin:"33 -24", duration:.15, repeat:3, yoyo:true}).add(() => matMeo("Mo"), .4)
-    .to("#dau", {rotation:-3, y:-10, duration:.6}, .4).add(() => matMeo("Nham"), 1.2)
-    .to("#tay", {x:-26, duration:.8}, 1.2).to("#dau", {rotation:-8, y:-20, duration:.8}, 1.2).to("#meoNhun", {scaleX:1.05, scaleY:.96, duration:.8}, 1.2)
-    .to("#tay", {x:30, duration:.7}, 2.5).to("#dau", {rotation:0, y:0, duration:.7}, 2.5).to("#meoNhun", {scaleX:1, scaleY:1, duration:.6}, 2.5);
+  $("#zzzVT").classList.remove("ngu"); gsap.to("#zzzVT", {autoAlpha:0, duration:.25, overwrite:true});
+  tl.to("#dau .taiP", {rotation:11, svgOrigin:"33 -24", duration:.13, repeat:3, yoyo:true}).to("#dau", {rotation:-6, y:-12, duration:.6}, .25).add(() => matMeo("Mo"), .45)
+    .to("#tay", {x:-22, duration:.55}, .35).to("#meoNhun", {scaleX:1.04, scaleY:.97, duration:.55}, .35)
+    .to("#tay", {x:30, duration:.45}, 1.05).to("#dau", {rotation:0, y:0, duration:.45}, 1.05).to("#meoNhun", {scaleX:1, scaleY:1, duration:.45}, 1.05);
 }
 
 /* Nhận một lệnh mới: huỷ việc đang làm, làm việc mới. Đang giữa cú nhảy thì đợi đáp đất rồi mới nghe */
@@ -854,7 +854,10 @@ function lam(viec) {
 
 /* ══════════════ D. CÁC VIỆC MÈO BIẾT LÀM ══════════════ */
 const viecDi = (x, y) => (tl, p) => { xuongSan(tl, p); di(tl, p, kep(x, B.san[0], B.san[2]), kep(y, B.san[1], B.san[3])); ngoi(tl); };
-const viecNguTham = (tl, p) => { xuongSan(tl, p); di(tl, p, ...B.tham); ngu(tl); };
+const viecNguTham = (tl, p) => {
+  xuongSan(tl, p); const [x, y] = B.tham, gan = Math.hypot(x - p.x, y - p.y) < 70*B.meo;       // đang ở ngay thảm: ngả xuống tại chỗ, không đi hai bước rồi co lại
+  if (gan) { p.x = x; p.y = y; tl.to("#meo", {x, y, duration:.6}, "+=.15"); tl.add(() => { doiTuThe("Ngu", .7); matMeo("Nham"); }, "<"); } else { di(tl, p, x, y); ngu(tl); }
+};
 const viecDem = (tl, p) => { if (meo.noi !== "dem") { xuongSan(tl, p); di(tl, p, ...B.demSan); nhay(tl, p, ...B.dem, "dem"); } ngu(tl); };
 const viecCua = (tl, p) => {
   if (meo.noi !== "cua") { if (meo.noi !== "cua2") { xuongSan(tl, p); di(tl, p, ...B.tuSan); nhay(tl, p, ...B.tuDinh, "cua2"); } nhay(tl, p, ...B.beCua, "cua"); }
@@ -1111,7 +1114,7 @@ const viecLan = (tl, p) => {                          // lăn ngửa khoe bụng
 };
 const viecDui = (tl, p) => {                          // đi lại thật gần, dụi đầu vào người xem
   san(tl, p); di(tl, p, kep(p.x, B.W*.42, B.W*.6), B.san[3]);
-  tl.add(() => { doiTuThe("Ngoi"); matMeo("Vui"); }).to("#meo", {scale:1.32, duration:.8}, "+=.1"); ruRu(tl, "<.3");
+  tl.add(() => { doiTuThe("Ngoi"); matMeo("Vui"); }).to("#meo", {scale:1.15, duration:.8}, "+=.1"); ruRu(tl, "<.3");
   tl.to("#dau", {rotation:14, x:9, duration:.42}, "<").to("#dau", {rotation:-14, x:-9, duration:.62, repeat:3, yoyo:true}).to("#dau", {rotation:0, x:0, duration:.4}).add(() => matMeo("Mo")).to("#meo", {scale:1, duration:.8}, "+=.4");
 };
 const viecNhoi = (tl, p) => {                         // nằm nhồi bột, hai tay thay phiên
@@ -1645,9 +1648,9 @@ function moDau() {
     const [X, Y, T] = DICH[i], x = len.cx + (i - 2)*82*len.co, y = len.tren + len.H*.3 - i % 2*14, t0 = 2.96 + i*.05 + j*.035, den = T + j*.045, co = (i === 1 ? 1.35 : 1)*(1 - j*.2)*(B === BO_CUC.doc ? .9 : 1.25);
     gsap.set(e, {x, y, scale:.2}); tl.to(e, {autoAlpha:.95 - j*.22, scale:co, duration:.25}, t0).to(e, {x:X, duration:den - t0, ease:i % 2 ? "sine.in" : "power1.out"}, t0).to(e, {y:Y, duration:den - t0, ease:i === 0 || i === 3 ? "back.in(1.4)" : i === 1 ? "power2.in" : "sine.inOut"}, t0).to(e, {scale:.25, autoAlpha:0, duration:.16}, den - .06);
   }));
-  const cham = (x, y, k, n) => { const e = $$(".bongSang")[luotBong++ % 6]; e.style.left = x + "px"; e.style.top = y + "px"; chop(e, [{opacity:0, transform:"scale(.4)"}, {opacity:1, transform:`scale(${k})`, offset:.12}, {opacity:0, transform:`scale(${k*1.5})`}], 1100, 0); if (nhac.dang()) gaoTre(nhac.ac, nhac.ra, nhac.ac.currentTime + .01, n, .5); };      // chạm nhẹ: loé một cái, ngân một nốt
+  const cham = (x, y, k, n) => { if (k) { const e = $$(".bongSang")[luotBong++ % 6]; e.style.left = x + "px"; e.style.top = y + "px"; chop(e, [{opacity:0, transform:"scale(.4)"}, {opacity:1, transform:`scale(${k})`, offset:.12}, {opacity:0, transform:`scale(${k*1.5})`}], 1100, 0); } if (nhac.dang()) gaoTre(nhac.ac, nhac.ra, nhac.ac.currentTime + .01, n, .5); };      // chạm nhẹ: loé một cái, ngân một nốt
   const lop = document.documentElement.classList; lop.add("chuaLua");
-  C(() => { lop.remove("chuaLua"); cham(lx, ly - 30*lk, 3.4, 69); chop($("#ngon"), [{transform:"scale(.1)"}, {transform:"scale(1.18,1.4)", offset:.35}, {transform:"scale(.97,.92)", offset:.65}, {transform:"none"}], 900, 0); chop($("#sLua"), [{opacity:0}, {opacity:1, offset:.3}, {opacity:.6}], 1300, 0); $$("#lua .nen").forEach((e, i) => chop(e, [{opacity:0}, {opacity:0, offset:.5}, {opacity:1}], 700 + i*220, 0)); }, LUA);
+  C(() => { lop.remove("chuaLua"); cham(lx, ly - 30*lk, 0, 69); chop($("#ngon"), [{transform:"scale(.2,.12)", opacity:0}, {transform:"scale(.55,.45)", opacity:1, offset:.25}, {transform:"scale(1,1.04)", opacity:1, offset:.75}, {transform:"none", opacity:1}], 1300, 0); chop($("#lua .hoi"), [{opacity:0}, {opacity:1}], 1300, 0); chop($("#sLua"), [{opacity:0}, {opacity:.75, offset:.6}, {opacity:.6}], 1500, 0); $$("#lua .nen").forEach((e, i) => chop(e, [{opacity:0}, {opacity:0, offset:.5}, {opacity:1}], 700 + i*220, 0)); }, LUA);
   C(() => { cham(B.sDen[0], B.sDen[1], 2.6, 72); denBan(true, .55); }, DEN);
   C(() => { cham(dx - 200*dk, dy + 10*dk, 1.6, 76); cham(dx + 200*dk, dy + 10*dk, 1.6, 81); }, DAY);
   C(() => { cham(wx + 34*ws, wy - 78*ws, 1.8, 84); lop.add("trangLen"); }, TRANG);
